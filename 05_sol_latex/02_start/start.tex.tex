@@ -1,0 +1,160 @@
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{polski}
+  \usepackage[polish]{babel}
+\else
+  \usepackage{fontspec}
+  \usepackage[polish]{babel}
+\fi
+
+\usepackage{geometry}
+\geometry{a4paper, margin=2.5cm}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage[normalem]{ulem}
+\usepackage{booktabs}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage[colorlinks=true, linkcolor=blue, urlcolor=blue]{hyperref}
+
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue},
+  stringstyle=\color{teal},
+  commentstyle=\color{gray},
+  frame=single,
+  breaklines=true,
+  showstringspaces=false,
+  inputencoding=utf8,
+  extendedchars=true,
+  literate=
+    {ą}{{\k{a}}}1
+    {ć}{{\'c}}1
+    {ę}{{\k{e}}}1
+    {ł}{{\l{}}}1
+    {ń}{{\'n}}1
+    {ó}{{\'o}}1
+    {ś}{{\'s}}1
+    {ź}{{\'z}}1
+    {ż}{{\.z}}1
+    {Ą}{{\k{A}}}1
+    {Ć}{{\'C}}1
+    {Ę}{{\k{E}}}1
+    {Ł}{{\L{}}}1
+    {Ń}{{\'N}}1
+    {Ó}{{\'O}}1
+    {Ś}{{\'S}}1
+    {Ź}{{\'Z}}1
+    {Ż}{{\.Z}}1
+}
+
+\title{\textbf{Prace rolne w moich okolicach}}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Moje pole}
+
+Zieloność mego pola można wyrazić na setki różnych sposobów, zacznijmy od wymieniania rzeczy ewidentnie mniej \textbf{zielonych} od mojego pola. Na przykład mój rudy kot, jestem przekonany że jest mało zielony, w przeciwieństwie do mojego pola. W moim pokoju znajduje się biurko, w kolorze brązu, absurdem byłoby je nazwać bardziej zielonym. Mój sweter, mimo że zielony, jest w dużo mniejszym stopniu zielony niż moje cudowne pole, jest to dużo bardziej wyblakły zielony. A rzeczy bardziej zielone? Nie znam ich wiele, prawdopodobnie światła sygnalizacji drogowej, oprócz tego chyba nic. \sout{Mój przyjaciel} Daleki znajomy był zielony z zazdrości, gdy przyniosłem mu oryginalną kopię \textit{chrztu Polski}, którzy archeolodzy wykopali z mojego jakże zielonego pola.
+
+\section{Pola innych}
+
+Sąsiadów mam sporo, ale najważniejsza jest poniższa piątka:
+
+\begin{enumerate}
+    \item Andrzej
+    \item Jan
+    \item Kazimierz
+    \item Piotr
+    \item Wojciech
+\end{enumerate}
+
+Zacznijmy od Andrzeja, gdyż jest on z nich najpodlejszy. Zamiast polem zajmuje się jakimiś równaniami matematycznymi, nawet wymienił mi kilka z nich, mianowicie:
+
+\[
+x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}
+\]
+
+\[
+(a+b)^2 = a^2 + 2ab + b^2
+\]
+
+\[
+\sin^2\alpha + \cos^2\alpha = 1
+\]
+
+Nic nie zrozumiałem, ale to wynika z tego, że zielone pole zajmuje wiele czasu, więc w moim życiu brak abstrakcji. Wiecie co ostatnio kupiłem w supermarkecie?
+
+\begin{itemize}
+    \item Dwie bułki
+    \item Pomidory
+    \item Schabowy
+    \item Ziemniaki
+\end{itemize}
+
+Rozumiecie? Wszystko zwykłe i nudne, jak moje życie, w którym jedyną radością jest kolor zielony \href{http://colab.research.google.com}{(Piękno zielonego).} Są nawet równania fizyczne, które są związane z zielonym:
+
+\[
+\lambda = \frac{v}{f}
+\]
+
+\[
+v = \lambda f
+\]
+
+\[
+f = \frac{v}{\lambda}
+\]
+
+W jakimś wężu, pytonie czy coś podobnego, tak można ukazać zielony:
+\begin{lstlisting}[language=Python]
+zielone = "#00FF00"
+print(f"Mój kolor to: {zielone}")
+\end{lstlisting}
+
+Wracając do Andrzeja, ten drań przekazał mi swoją listę rzeczy do zrobienia na polu, każda z nich bardziej zbędna niż poprzednia:
+\begin{itemize}
+    \item[$\square$] wydoić krowy
+    \item[$\square$] wymienić wodę
+    \item[$\square$] usunąć chwasty z pola
+\end{itemize}
+
+On jest taką niemotą, że przyłapałem go uczącego się takich podstaw dla życia na wsi:
+
+\vspace{0.3cm}
+\begin{table}[h!]
+\centering
+\begin{tabular}{|l|l|}
+\hline
+\textbf{Rodzaj pola} & \textbf{Charakterystyka} \\ \hline
+Pole orne & Przeznaczone pod uprawę roślin \\ \hline
+Łąka & Użytkowana głównie do produkcji siana \\ \hline
+Pastwisko & Przeznaczone do wypasu zwierząt \\ \hline
+Sad & Uprawa drzew i krzewów owocowych \\ \hline
+Ugór & Pole czasowo wyłączone z uprawy \\ \hline
+\end{tabular}
+\end{table}
+\vspace{0.3cm}
+
+Jego syn, Tomek, uczy się fizyki, i ma problem z tym wykresem, cóż za absurd!
+
+\vspace{0.3cm}
+\begin{figure}[h!]
+\centering
+% Po dodaniu pliku wykres.png do Overleaf zamień poniższy \framebox na:
+% \includegraphics[width=0.7\textwidth]{wykres.png}
+\framebox{\parbox{0.8\textwidth}{\centering \vspace{1.2cm} \textbf{[ Obraz: wykres.png ]} \\ Opis wykresu \vspace{1.2cm}}}
+\caption{Opis wykresu}
+\end{figure}
+
+\end{document}
