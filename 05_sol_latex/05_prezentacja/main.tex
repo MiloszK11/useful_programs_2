@@ -1,0 +1,357 @@
+\documentclass[aspectratio=169, 10pt]{beamer}
+
+% --- Kodowanie, język polski i mikrotypografia ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[polish]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+
+% --- Matematyka, tabele i grafika wektorowa ---
+\usepackage{amsmath, amssymb, amsthm, booktabs}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta, positioning, calc}
+
+% --- Bezpieczne makra notacji Diraca i operatorów ---
+\newcommand{\ket}[1]{\left|#1\right\rangle}
+\newcommand{\bra}[1]{\left\langle#1\right|}
+\newcommand{\braket}[2]{\left\langle#1\middle|#2\right\rangle}
+\newcommand{\mel}[3]{\left\langle#1\middle|#2\middle|#3\right\rangle}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\ee}{\mathrm{e}}
+\newcommand{\ii}{\mathrm{i}}
+
+% --- Motyw i estetyka prezentacji ---
+\usetheme{Madrid}
+\usecolortheme{whale}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{blocks}[rounded][shadow=true]
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{enumerate items}[default]
+
+% --- Metadane prezentacji ---
+\title[Okres półtrwania a mechanika kwantowa]{Okres półtrwania a mechanika kwantowa}
+\subtitle{Od fenomenologii rozpadu do efektu tunelowego i granic prawa wykładniczego}
+\author[Prezentacja Fizyczna]{Projekt: Prezentacja}
+\institute[Fizyka Jądrowa i Kwantowa]{Wydział Fizyki}
+\date{\today}
+
+\begin{document}
+
+% =====================================================================
+% SLAJD 1: Slajd tytułowy
+% =====================================================================
+\begin{frame}
+    \titlepage
+\end{frame}
+
+% =====================================================================
+% SLAJD 2: Spis treści
+% =====================================================================
+\begin{frame}
+    \frametitle{Plan prezentacji}
+    \tableofcontents[hidesubsections]
+\end{frame}
+
+% =====================================================================
+% SLAJD 3: Klasyczny obraz rozpadu, aktywność i okres półtrwania
+% =====================================================================
+\section{Fenomenologia i statystyka rozpadu}
+\subsection{Prawo rozpadu i aktywność promieniotwórcza}
+\begin{frame}
+    \frametitle{Fenomenologiczne prawo rozpadu i okres półtrwania}
+
+    \begin{block}{Definicja okresu półtrwania ($T_{1/2}$)}
+        Okres półtrwania $T_{1/2}$ jest przedziałem czasu, po którego upływie wartość oczekiwana liczby nietrwałych jąder $\langle N(t) \rangle$ w jednorodnej próbce zmniejsza się o połowę.
+    \end{block}
+
+    \smallskip
+    Założenie stałego prawdopodobieństwa rozpadu $\lambda\,\dd t$ w nieskończenie małym przedziale czasu prowadzi do równania kinetycznego oraz definicji \textbf{aktywności promieniotwórczej} $\mathcal{A}(t)$:
+    \begin{equation}
+        \mathcal{A}(t) \equiv -\frac{\dd N(t)}{\dd t} = \lambda N(t) \quad \Longrightarrow \quad N(t) = N_0 \ee^{-\lambda t}, \qquad \mathcal{A}(t) = \mathcal{A}_0 \ee^{-\lambda t}.
+    \end{equation}
+\includegraphics[width=3mm]{rower.jpeg}
+\begin{figure}
+        \centering
+        \includegraphics[width=0.5\linewidth]{rower.jpeg}
+        \caption{Enter Caption}
+        \label{fig:placeholder}
+    \end{figure}
+        Podstawienie warunku $N(T_{1/2}) = \tfrac{1}{2} N_0$ wiąże stałą rozpadu $\lambda$ (wyrażaną w~$\text{s}^{-1}$) z makroskopowym okresem półtrwania:
+    \begin{equation}
+        T_{1/2} = \frac{\ln 2}{\lambda} \approx \frac{0{,}69315}{\lambda}.
+    \end{equation}
+\end{frame}
+
+% =====================================================================
+% SLAJD 4: Wykres rozpadu (pgfplots) z porównaniem T_{1/2} oraz \tau
+% =====================================================================
+\subsection{Proces Poissona i średni czas życia}
+\begin{frame}
+    \frametitle{Wykładniczy zanik: okres półtrwania $T_{1/2}$ a średni czas życia $\tau$}
+
+    \begin{columns}[c]
+        % Lewa kolumna: Wykres wektorowy pgfplots
+        \begin{column}{0.55\textwidth}
+            \begin{tikzpicture}
+                \begin{axis}[
+                    width=\linewidth,
+                    height=5.2cm,
+                    xlabel={Czas $t$ [w jednostkach $T_{1/2}$]},
+                    ylabel={Ułamek jąder $N(t)/N_0$},
+                    xmin=0, xmax=3.55,
+                    ymin=0, ymax=1.08,
+                    xtick={0, 1, 1.4427, 2, 3},
+                    xticklabels={$0$, $T_{1/2}$, $\tau$, $2T_{1/2}$, $3T_{1/2}$},
+                    ytick={0, 0.125, 0.25, 0.3679, 0.5, 1.0},
+                    yticklabels={$0$, $\frac{1}{8}$, $\frac{1}{4}$, $\frac{1}{\ee}$, $\frac{1}{2}$, $1$},
+                    grid=major,
+                    grid style={dotted, gray!45},
+                    legend pos=north east,
+                    legend style={font=\scriptsize, fill=white, fill opacity=0.9}
+                ]
+                \addplot[color=blue!80!black, very thick, domain=0:3.55, samples=120] {2^(-x)};
+                \addlegendentry{$N(t)/N_0 = \ee^{-t/\tau}$}
+
+                % Punkty charakterystyczne T_{1/2}
+                \addplot[only marks, mark=*, color=red!80!black, mark size=2pt] coordinates {
+                    (1, 0.5) (2, 0.25) (3, 0.125)
+                };
+                \draw[dashed, red!75!black] (axis cs:1,0) -- (axis cs:1,0.5) -- (axis cs:0,0.5);
+                \draw[dashed, red!75!black] (axis cs:2,0) -- (axis cs:2,0.25) -- (axis cs:0,0.25);
+
+                % Punkt charakterystyczny tau = 1/lambda = 1.4427 T_{1/2}
+                \addplot[only marks, mark=square*, color=green!55!black, mark size=2.2pt] coordinates {
+                    (1.4427, 0.3679)
+                };
+                \draw[dash dot, thick, green!55!black] (axis cs:1.4427,0) -- (axis cs:1.4427,0.3679) -- (axis cs:0,0.3679);
+                \end{axis}
+            \end{tikzpicture}
+        \end{column}
+
+        % Prawa kolumna: Analiza stochastyczna
+        \begin{column}{0.43\textwidth}
+            \begin{itemize}
+                \item Rozpad promieniotwórczy jest \textbf{procesem Poissona} bez pamięci — prawdopodobieństwo rozpadu w kolejnej sekundzie nie zależy od wieku jądra.
+                \item Średni czas życia pojedynczego jądra wynosi:
+                \[
+                    \tau = \int_0^\infty t\,\lambda \ee^{-\lambda t}\,\dd t = \frac{1}{\lambda} = \frac{T_{1/2}}{\ln 2} \approx 1{,}443\,T_{1/2}.
+                \]
+            \end{itemize}
+
+            \begin{alertblock}{Ograniczenie fizyki klasycznej}
+                W opisie klasycznym cząstka o energii $E < V_{\max}$ pozostaje trwale uwięziona w studni potencjału, co implikuje $T_{1/2} = \infty$.
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% =====================================================================
+% SLAJD 5: Kwantowa natura rozpadu - przybliżenie Weiskopfa-Wignera i granice
+% =====================================================================
+\section{Kwantowa teoria stanów nietrwałych}
+\subsection{Ewolucja unitarna i przybliżenie Weisskopfa–Wignera}
+\begin{frame}
+    \frametitle{Ewolucja stanu rezonansowego i granice prawa wykładniczego}
+
+    W mechanice kwantowej stan nietrwały $\ket{\psi_0}$ nie jest stanem własnym hamiltonianu $\hat{H}$, lecz superpozycją o ciągłym widmie energii $\rho(E) = |\braket{E}{\psi_0}|^2$:
+
+    \begin{enumerate}
+        \item \textbf{Amplituda przetrwania} $a(t)$ wyraża się transformatą Fouriera rozkładu energetycznego:
+        \[
+            a(t) = \braket{\psi_0}{\ee^{-\ii\hat{H}t/\hbar}|\psi_0} = \int_{E_{\min}}^{\infty} \rho(E)\, \ee^{-\ii Et/\hbar}\, \dd E.
+        \]
+        \item \textbf{Przybliżenie Weisskopfa–Wignera:} dla profilu Breita–Wignera (Lorentza) o szerokości $\Gamma$ rozciągniętego na całą oś rzeczywistą uzyskujemy zanik wykładniczy oraz \textbf{Złotą Regułę Fermiego}:
+        \[
+            P(t) = |a(t)|^2 = \ee^{-\Gamma t / \hbar}, \qquad \lambda = \frac{\Gamma}{\hbar} = \frac{2\pi}{\hbar} \left| \mel{f}{\hat{H}_{\text{int}}}{i} \right|^2 \rho(E_f).
+        \]
+    \end{enumerate}
+
+    \begin{alertblock}{Odstępstwa od prawa wykładniczego (Twierdzenie Khalfina)}
+        Ponieważ widmo hamiltonianu jest ograniczone od dołu ($E \ge E_{\min}$), prawo wykładnicze ma charakter przybliżony: dla bardzo krótkich czasów (przy skończonej wariancji $\Delta E$) zachodzi $P(t) \approx 1 - (\Delta E/\hbar)^2 t^2$ (\textbf{kwantowy efekt Zenona}), natomiast dla $t \to \infty$ zanik przechodzi w potęgowy $P(t) \propto t^{-\alpha}$.
+    \end{alertblock}
+\end{frame}
+
+% =====================================================================
+% SLAJD 6: Zasada nieoznaczoności czas-energia
+% =====================================================================
+\subsection{Relacja nieoznaczoności czas–energia}
+\begin{frame}
+    \frametitle{Relacja nieoznaczoności czas–energia a szerokość połówkowa $\Gamma$}
+
+    Skończony czas życia stanu nietrwałego wiąże się z fundamentalnym rozmyciem jego energii spoczynkowej o szerokość połówkową $\Gamma$ (FWHM):
+    \begin{equation}
+        \Gamma \cdot \tau = \hbar \qquad \Longleftrightarrow \qquad \Gamma \cdot T_{1/2} = \hbar \ln 2 \approx 4{,}562 \cdot 10^{-16}\;\text{eV}\cdot\text{s}.
+    \end{equation}
+
+    \smallskip
+    \begin{columns}[t]
+        \begin{column}{0.48\textwidth}
+            \begin{exampleblock}{Rezonans barionowy $\Delta^{++}(1232)$}
+                \begin{itemize}
+                    \item Kanał rozpadu silnego: $\Delta^{++} \to p + \pi^+$
+                    \item Szerokość krzywej rezonansowej: $\Gamma \approx 117\;\text{MeV}$
+                    \item Średni czas życia: $\tau = \frac{\hbar}{\Gamma} \approx 5{,}63 \cdot 10^{-24}\;\text{s}$
+                    \item Okres półtrwania: $T_{1/2} \approx 3{,}90 \cdot 10^{-24}\;\text{s}$
+                \end{itemize}
+            \end{exampleblock}
+        \end{column}
+
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Izotop uranu $^{238}_{92}\text{U}$}
+                \begin{itemize}
+                    \item Rozpad $\alpha$ (oddziaływanie silne i bariera)
+                    \item Okres półtrwania: $T_{1/2} = 4{,}468 \cdot 10^9\;\text{lat}$
+                    \item Średni czas życia: $\tau = 6{,}446 \cdot 10^9\;\text{lat}$
+                    \item Szerokość poziomu: $\Gamma \approx 3{,}24 \cdot 10^{-33}\;\text{eV}$
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+
+    \smallskip
+    \begin{itemize}
+        \item \textbf{Konsekwencja doświadczalna:} Okresy półtrwania rzędu $10^{-24}\;\text{s}$ są niemierzalne bezpośrednio, lecz wyznacza się je ze spektroskopowego rozkładu masy niezmienniczej produktów rozpadu.
+    \end{itemize}
+\end{frame}
+
+% =====================================================================
+% SLAJD 7: Tunelowanie kwantowe - model Gamowa (grafika TikZ)
+% =====================================================================
+\section{Tunelowanie kwantowe — model Gamowa}
+\subsection{Bariera kulombowska i funkcja falowa}
+\begin{frame}
+    \frametitle{Model Gamowa rozpadu $\alpha$ przez barierę kulombowską}
+
+    \begin{columns}[c]
+        \begin{column}{0.54\textwidth}
+            % Schemat bariery potencjału jądrowego i tunelowania
+            \begin{tikzpicture}[scale=0.87]
+                % Obszar klasycznie zabroniony
+                \fill[red!18, opacity=0.45] (1.6,1.15) -- plot[domain=1.6:3.91, samples=60] (\x, {4.5/\x}) -- (3.91,1.15) -- cycle;
+
+                % Osie układu współrzędnych
+                \draw[-{Stealth[length=2.2mm]}, thick] (0,0) -- (6.7,0) node[right] {$r$};
+                \draw[-{Stealth[length=2.2mm]}, thick] (0,-1.8) -- (0,3.4) node[above] {$V(r)$};
+
+                % Studnia potencjału jądrowego (r < R)
+                \draw[very thick, blue!80!black] (0,-1.45) -- (1.6,-1.45) -- (1.6,2.8125);
+                % Bariera kulombowska V_C(r) = 2 Z_d e^2 / (4 pi eps_0 r)
+                \draw[very thick, blue!80!black, domain=1.6:6.3, samples=90] plot (\x, {4.5/\x});
+
+                % Poziom energii Q_alpha
+                \draw[dashed, red!80!black, thick] (0,1.15) node[left] {$Q_\alpha$} -- (6.2,1.15);
+
+                % Funkcja falowa Re(psi(r))
+                \draw[thick, green!55!black, domain=0.05:1.6, samples=80] plot (\x, {1.15 + 0.48*sin(deg(9.817*\x))});
+                \draw[thick, green!55!black, domain=1.6:3.91, samples=70] plot (\x, {1.15 + 0.48*exp(-1.15*(\x-1.6))});
+                \draw[thick, green!55!black, domain=3.91:6.3, samples=90] plot (\x, {1.15 + 0.034*cos(deg(11*(\x-3.91)))});
+
+                % Oznaczenia charakterystycznych punktów
+                \draw[dotted, thick] (1.6,-1.45) -- (1.6,0) node[below] {$R$};
+                \draw[dotted, thick] (3.91,1.15) -- (3.91,0) node[below] {$b$};
+                \draw[dotted] (0,2.8125) node[left, font=\scriptsize] {$V_C(R)$} -- (1.6,2.8125);
+
+                % Etykiety obszarów
+                \node[font=\scriptsize, blue!80!black, align=center] at (0.8, -0.75) {Studnia\\jądrowa};
+                \node[font=\scriptsize, red!75!black, align=center] at (2.45, 1.55) {Bariera\\WKB};
+                \node[font=\scriptsize, green!50!black] at (5.1, 1.48) {$\psi_{\text{out}}(r)$};
+            \end{tikzpicture}
+        \end{column}
+
+        \begin{column}{0.44\textwidth}
+            \begin{block}{Koncepcja George'a Gamowa (1928)}
+                Uformowana wewnątrz jądra macierzystego $(Z, A)$ cząstka $\alpha$ porusza się w efektywnym potencjale jądra potomnego $(Z_d = Z - 2,\, A_d = A - 4)$.
+            \end{block}
+
+            \begin{itemize}
+                \item Energia rozpadu $Q_\alpha \approx 4\text{--}9\;\text{MeV}$ jest znacznie mniejsza od wysokości bariery kulombowskiej $V_C(R) \approx 25\text{--}30\;\text{MeV}$.
+                \item Obszar klasycznie zabroniony rozciąga się od promienia jądra $R$ do zewnętrznego punktu zwrotnego $b$:
+                \[
+                    V_C(b) = \frac{2 Z_d e^2}{4\pi\varepsilon_0 b} = Q_\alpha.
+                \]
+            \end{itemize}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% =====================================================================
+% SLAJD 8: Przybliżenie WKB i czynnik Gamowa
+% =====================================================================
+\subsection{Przybliżenie WKB i wykładnik Gamowa}
+\begin{frame}
+    \frametitle{Przybliżenie WKB i czynnik Gamowa}
+
+    Stała rozpadu $\lambda$ jest iloczynem czynnika preformowania $S_\alpha \in (10^{-2}, 10^{-1})$, częstości uderzeń $\nu \approx \frac{v}{2R}$ w ściankę bariery oraz współczynnika transmisji kwantowej $T_{\text{WKB}}$:
+    \begin{equation}
+        \lambda = S_\alpha \nu \cdot T_{\text{WKB}} \approx S_\alpha \frac{v}{2R} \exp(-2G), \qquad v = \sqrt{\frac{2Q_\alpha}{\mu}},
+    \end{equation}
+    gdzie $\mu = \frac{m_\alpha M_d}{m_\alpha + M_d}$ oznacza \textbf{masę zredukowaną} układu cząstka $\alpha$ + jądro potomne.
+
+    \smallskip
+    Wykładnik $G$ wyznaczamy w przybliżeniu półklasycznym WKB (Wentzla–Kramersa–Brillouina), słusznym gdy lokalna długość fali de~Broglie'a zmienia się wolno na skali bariery:
+    \begin{equation}
+        G = \frac{1}{\hbar} \int_{R}^{b} \sqrt{2\mu \left( \frac{2 Z_d e^2}{4\pi\varepsilon_0 r} - Q_\alpha \right)} \, \dd r \approx \frac{\pi Z_d e^2}{2\varepsilon_0 \hbar v} - \frac{4e}{\hbar} \sqrt{\frac{\mu Z_d R}{\pi \varepsilon_0}}.
+    \end{equation}
+
+    \begin{alertblock}{Ekstremalna wrażliwość okresu półtrwania}
+        Ponieważ $T_{1/2} \propto \ee^{2G}$, dwukrotny wzrost prędkości cząstki $\alpha$ (czterokrotny wzrost energii $Q_\alpha$) zmniejsza główny wyraz wykładnika $2G$ o połowę, skracając okres półtrwania o ponad \textbf{24 rzędy wielkości}.
+    \end{alertblock}
+\end{frame}
+
+% =====================================================================
+% SLAJD 9: Prawo Geigera-Nuttalla i zestawienie danych eksperymentalnych
+% =====================================================================
+\section{Weryfikacja doświadczalna i zastosowania}
+\subsection{Prawo Geigera–Nuttalla}
+\begin{frame}
+    \frametitle{Prawo Geigera–Nuttalla i porównanie izotopów $\alpha$-promieniotwórczych}
+
+    Zlogarytmowanie wyrażenia $T_{1/2} = \frac{\ln 2}{S_\alpha \nu} \ee^{2G}$ prowadzi bezpośrednio do teoretycznego uzasadnienia empirycznego \textbf{prawa Geigera–Nuttalla} (1911):
+    \begin{equation}
+        \log_{10} T_{1/2} = \mathcal{C}_1(Z_d) + \frac{\mathcal{C}_2(Z_d)}{\sqrt{Q_\alpha}}, \qquad \mathcal{C}_2(Z_d) = \frac{\pi Z_d e^2 \sqrt{2\mu}}{2\varepsilon_0 \hbar \ln 10}.
+    \end{equation}
+
+    \begin{center}
+    \footnotesize
+    \setlength{\tabcolsep}{4.5pt}
+    \begin{tabular}{lcccc}
+        \toprule
+        \textbf{Izotop macierzysty} & \textbf{Energia $Q_\alpha$} & \textbf{Energia $E_\alpha$} & \textbf{Przenikalność $\ee^{-2G}$} & \textbf{Okres półtrwania $T_{1/2}$} \\
+        \midrule
+        $^{232}_{90}\text{Th} \to {}^{228}_{88}\text{Ra} + \alpha$ & $4{,}082\;\text{MeV}$ & $4{,}012\;\text{MeV}$ & $\sim 1{,}1 \cdot 10^{-40}$ & $1{,}405 \cdot 10^{10}\;\text{lat}$ \\
+        $^{238}_{92}\text{U} \to {}^{234}_{90}\text{Th} + \alpha$ & $4{,}270\;\text{MeV}$ & $4{,}198\;\text{MeV}$ & $\sim 3{,}4 \cdot 10^{-39}$ & $4{,}468 \cdot 10^9\;\text{lat}$ \\
+        $^{226}_{88}\text{Ra} \to {}^{222}_{86}\text{Rn} + \alpha$ & $4{,}871\;\text{MeV}$ & $4{,}784\;\text{MeV}$ & $\sim 9{,}5 \cdot 10^{-33}$ & $1{,}600 \cdot 10^3\;\text{lat}$ \\
+        $^{212}_{84}\text{Po} \to {}^{208}_{82}\text{Pb} + \alpha$ & $8{,}954\;\text{MeV}$ & $8{,}785\;\text{MeV}$ & $\sim 5{,}1 \cdot 10^{-16}$ & $2{,}99 \cdot 10^{-7}\;\text{s}$ \\
+        \bottomrule
+    \end{tabular}
+    \end{center}
+
+    \begin{exampleblock}{Zasada zachowania pędu (odrzut jądra potomnego)}
+        Energia kinetyczna emitowanej cząstki $\alpha$ w układzie laboratoryjnym jest mniejsza od całkowitej energii rozpadu $Q_\alpha$ o energię odrzutu jądra potomnego: $E_\alpha = Q_\alpha \cdot \frac{A_d}{A_d + 4}$.
+    \end{exampleblock}
+\end{frame}
+
+% =====================================================================
+% SLAJD 10: Podsumowanie i szerszy kontekst fizyczny
+% =====================================================================
+\section{Podsumowanie}
+\subsection{Wnioski końcowe}
+\begin{frame}
+    \frametitle{Podsumowanie — okres półtrwania w obrazie kwantowym}
+
+    \begin{enumerate}
+        \item \textbf{Geneza prawa rozpadu:} Makroskopowy zanik $N(t) = N_0 \ee^{-\lambda t}$ wynika z ewolucji stanów rezonansowych w przybliżeniu Weisskopfa–Wignera ($\lambda = \Gamma/\hbar$), z odchyleniami kwantowymi w granicy bardzo krótkich i ekstremalnie długich czasów.
+        \item \textbf{Tryumf mechaniki kwantowej:} Model tunelowania Gamowa (1928) wyjaśnił ucieczkę cząstek o energii $E_\alpha \ll V_C(R)$ z jądra atomowego oraz odtworzył rozpiętość $T_{1/2}$ sięgającą 24 rzędów wielkości.
+        \item \textbf{Odwrócone tunelowanie w astrofizyce:} Ten sam czynnik Gamowa $\exp(-2G)$ determinuje przekrój czynny reakcji termojądrowych w gwiazdach (tzw. \textbf{okno Gamowa}), regulując tempo ewolucji Słońca.
+    \end{enumerate}
+
+    \smallskip
+    \begin{block}{Główny wniosek}
+        Okres półtrwania $T_{1/2}$ stanowi bezpośredni makroskopowy zegar kwantowego efektu tunelowego oraz szerokości energetycznej stanów nietrwałych.
+    \end{block}
+\end{frame}
+
+\end{document}
