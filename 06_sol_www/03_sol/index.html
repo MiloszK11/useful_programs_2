@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101522">
-  <meta name="description" content="Interaktywny symulator rzutu ukośnego. Zmieniaj parametry, uruchamiaj animację i obserwuj wektory prędkości oraz przyspieszenia.">
-  <title>Rzut z kosmosu — interaktywny symulator</title>
+  <meta name="description" content="Symulator rzutu na wewnętrznej powierzchni hipotetycznej, stabilizowanej powłoki o masie i promieniu Ziemi. Zobacz twierdzenie Newtona i skutki obrotu.">
+  <title>Rzut na wklęsłej Ziemi — symulator powłoki</title>
   <style>
     :root {
       color-scheme: dark;
@@ -18,7 +18,6 @@
       --lime: #d6ff63;
       --cyan: #6de3ff;
       --orange: #ffad66;
-      --pink: #ff7eb6;
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
     }
 
@@ -210,24 +209,24 @@
 </head>
 <body>
   <header class="top wrap">
-    <p class="eyebrow">Laboratorium mechaniki · tryb absurdalny</p>
-    <h1>Rzut <span>z kosmosu.</span></h1>
-    <p class="lede">Zmień parametry, wciśnij „Start” i zobacz, jak daleko poleci obiekt, gdy szkolny model fizyki dostanie zupełnie nieszkolną prędkość.</p>
+    <p class="eyebrow">Laboratorium mechaniki · wnętrze planety</p>
+    <h1>Rzut na <span>wklęsłej Ziemi.</span></h1>
+    <p class="lede">Wyobraź sobie, że stoisz po wewnętrznej stronie pustej, kulistej Ziemi. Zmieniaj kąt, prędkość i tempo obrotu, a symulator pokaże lot względem obracającej się powłoki.</p>
     <aside class="notice">
-      <strong>Uwaga: fizyka z przymrużeniem oka.</strong>
-      <span>Model zakłada płaską Ziemię, stałe g i brak atmosfery. Przy prędkościach kosmicznych te założenia przestają być realistyczne — liczby są celowo absurdalne, a nie poradą do eksperymentu.</span>
+      <strong>Współczesna fizyka, nierealna konstrukcja.</strong>
+      <span>Newtonowskie twierdzenie o powłoce daje wewnątrz g = 0; w OTW odpowiada temu twierdzenie Birkhoffa dla nierotującej sfery. Wolny obrót dodaje bardzo małe wleczenie układów inercjalnych. Sama powłoka nie utrzymałaby się: zakładamy cudowny materiał konstrukcyjny, a astronautę przypinają magnetyczne buty.</span>
     </aside>
   </header>
 
   <main class="wrap">
     <section class="simulator" aria-label="Interaktywny symulator rzutu ukośnego">
       <form class="panel controls" id="controls">
-        <h2 class="section-title">Parametry startowe <span class="tag">4 suwaki</span></h2>
+        <h2 class="section-title">Parametry startowe <span class="tag">3 suwaki</span></h2>
 
         <div class="control">
-          <label for="speed">Prędkość początkowa <output id="speedValue" for="speed"></output></label>
-          <input id="speed" type="range" min="1" max="50000" step="1" value="31415">
-          <div class="range-limits"><span>1 m/s</span><span>50 000 m/s</span></div>
+          <label for="speed">Prędkość względem ściany <output id="speedValue" for="speed"></output></label>
+          <input id="speed" type="range" min="100" max="50000" step="1" value="31415">
+          <div class="range-limits"><span>100 m/s</span><span>50 000 m/s</span></div>
         </div>
         <div class="control">
           <label for="angle">Kąt wyrzutu <output id="angleValue" for="angle"></output></label>
@@ -235,23 +234,18 @@
           <div class="range-limits"><span>1°</span><span>89°</span></div>
         </div>
         <div class="control">
-          <label for="gravity">Przyspieszenie g <output id="gravityValue" for="gravity"></output></label>
-          <input id="gravity" type="range" min="0.1" max="30" step="0.01" value="9.81">
-          <div class="range-limits"><span>0,10 m/s²</span><span>30 m/s²</span></div>
+          <label for="rotation">Obrót powłoki <output id="rotationValue" for="rotation"></output></label>
+          <input id="rotation" type="range" min="0" max="10" step="0.01" value="1">
+          <div class="range-limits"><span>0×</span><span>10× obrotu Ziemi</span></div>
         </div>
         <div class="control">
-          <label for="height">Wysokość startu <output id="heightValue" for="height"></output></label>
-          <input id="height" type="range" min="0" max="10000" step="1" value="314">
-          <div class="range-limits"><span>0 m</span><span>10 000 m</span></div>
-        </div>
-
         <div class="actions" aria-label="Sterowanie symulacją">
           <button class="primary" id="play" type="button">▶ Start</button>
           <button id="pause" type="button">Ⅱ Pauza</button>
           <button id="step" type="button">＋ Krok</button>
           <button id="reset" type="button">↺ Od początku</button>
         </div>
-        <button class="preset" id="absurd" type="button">⚡ Ustaw jeszcze dziwniejsze liczby</button>
+        <button class="preset" id="absurd" type="button">⚡ Tryb: pi razy drzwi przez kosmos</button>
 
         <div class="control control-time">
           <label for="time">Czas symulacji <output id="timeValue" for="time"></output></label>
@@ -263,37 +257,41 @@
       <div>
         <section class="panel stage" aria-labelledby="plotTitle">
           <div class="stage-head">
-            <h2 id="plotTitle">Tor lotu i wektory w bieżącej chwili</h2>
+            <h2 id="plotTitle">Przekrój wnętrza i tor lotu</h2>
             <span class="status" id="status" role="status" aria-live="polite">Gotowy do startu</span>
           </div>
-          <canvas id="plot" role="img" aria-label="Wykres toru rzutu ukośnego z wektorami prędkości i przyspieszenia">
-            Wykres rzutu ukośnego. Użyj suwaków i przycisków, aby zmienić parametry symulacji.
+          <canvas id="plot" role="img" aria-label="Przekrój sferycznej powłoki, tor lotu oraz wektory prędkości i przyspieszenia">
+            Przekrój hipotetycznej sferycznej powłoki. W jej wnętrzu pole grawitacyjne wynosi zero.
           </canvas>
           <div class="legend" aria-label="Legenda wykresu">
-            <span><i class="dot" style="background:var(--lime)"></i>tor i położenie</span>
-            <span><i class="dot" style="background:var(--cyan)"></i>prędkość v</span>
-            <span><i class="dot" style="background:var(--orange)"></i>przyspieszenie a</span>
+            <span><i class="dot" style="background:var(--lime)"></i>tor w układzie obracającej się powłoki</span>
+            <span><i class="dot" style="background:var(--cyan)"></i>prędkość względna v</span>
+            <span><i class="dot" style="background:var(--orange)"></i>przyspieszenie pozorne a′</span>
           </div>
         </section>
 
         <dl class="readouts" aria-live="polite">
-          <div class="panel metric"><dt>Czas lotu</dt><dd id="flightResult"></dd></div>
-          <div class="panel metric"><dt>Zasięg</dt><dd id="rangeResult"></dd></div>
-          <div class="panel metric"><dt>Wysokość maks.</dt><dd id="maxHeightResult"></dd></div>
-          <div class="panel metric"><dt>Prędkość teraz</dt><dd id="speedNowResult"></dd></div>
+          <div class="panel metric"><dt>Czas do ściany</dt><dd id="flightResult"></dd></div>
+          <div class="panel metric"><dt>Droga w próżni</dt><dd id="rangeResult"></dd></div>
+          <div class="panel metric"><dt>Łuk po powłoce</dt><dd id="arcResult"></dd></div>
+          <div class="panel metric"><dt>Prędkość względem ściany</dt><dd id="speedNowResult"></dd></div>
           <div class="panel vectors">
-            <p><strong>Wektor prędkości:</strong> <span id="velocityVector"></span></p>
-            <p><strong>Wektor przyspieszenia:</strong> <span id="accelerationVector"></span></p>
-            <p>Strzałki są poglądowo skalowane osobno; składowe i jednostki obok podają wartości fizyczne.</p>
+            <p><strong>Wektor prędkości względem powłoki:</strong> <span id="velocityVector"></span></p>
+            <p><strong>Wektor przyspieszenia pozornego:</strong> <span id="accelerationVector"></span></p>
+            <p><strong>Pole Newtona:</strong> g = 0 m/s² · <strong>Masa:</strong> 5,9722 × 10²⁴ kg · <strong>Promień:</strong> 6371 km.</p>
+            <p id="hamiltonianReadout"></p>
+            <p id="relativityReadout"></p>
+            <p>Strzałki są poglądowo skalowane. a′ to przyspieszenie w obracającym się układzie powłoki, nie lokalna siła grawitacji.</p>
           </div>
         </dl>
       </div>
     </section>
 
     <section class="math" aria-labelledby="modelTitle">
-      <h2 id="modelTitle">Model matematyczny</h2>
-      <p><code>x(t) = v₀ cos(α) · t</code>, <code>y(t) = h₀ + v₀ sin(α) · t − ½gt²</code></p>
-      <p>Przyspieszenie ma stałą wartość <code>a = (0, −g)</code>. Równania nie uwzględniają oporu powietrza ani krzywizny planety.</p>
+      <h2 id="modelTitle">Model: Newton, obrót i słabe pole OTW</h2>
+      <p><strong>1. Grawitacja.</strong> Dla cienkiej, jednorodnej powłoki o masie <code>M = 5,9722 × 10²⁴ kg</code> i promieniu <code>R = 6371 km</code> twierdzenie Newtona daje <code>g = 0</code> wszędzie w pustym wnętrzu. W ogólnej teorii względności (OTW) statyczny, sferyczny przypadek opisuje twierdzenie Birkhoffa: wnętrze jest lokalnie płaskie, ale potencjał powłoki przesuwa tempo zegarów względem dalekiego obserwatora.</p>
+      <p><strong>2. Rzut i obrót.</strong> W lokalnym układzie inercjalnym pocisk porusza się po prostej: <code>r(t) = r₀ + v₀t</code>. Obracający się układ powłoki widzi zakrzywiony tor oraz przyspieszenie <code>a′ = −2Ω × v′ − Ω × (Ω × r)</code> (Coriolisa i odśrodkowe). Z lagranżjanu właściwego <code>ℒ = |v′ + Ω × r|²/2 − Φ</code> wynika kanoniczny pęd na jednostkę masy <code>p = v′ + Ω × r</code> oraz zachowany Hamiltonian <code>h = |p|²/2 − ΩLz + Φ</code>, gdzie <code>Lz = (r × p)z</code>, a wewnątrz powłoki <code>Φ = −GM/R</code> jest stałe. <code>Ω</code> uwzględnia przybliżone słabopolowe wleczenie układów inercjalnych; to nie jest pełny Hamiltonian OTW.</p>
+      <p><strong>3. Skala i uczciwe zastrzeżenia.</strong> Bezwymiarowy parametr relatywistyczny to <code>ε = GM/(Rc²) ≈ 6,96 × 10⁻¹⁰</code>; dlatego poprawki są malutkie, choć mierzalne zegarem: około 60 mikrosekund na dobę. Powierzchniowa gęstość powłoki wyniosłaby <code>M/(4πR²) ≈ 1,17 × 10¹⁰ kg/m²</code>. Taka powłoka nie jest znanym stabilnym obiektem: jej wytrzymałość, równowaga obrotowa, materiał i powstanie są science fiction. Pomijamy atmosferę, deformacje i wyższe rzędy OTW.</p>
     </section>
   </main>
 
@@ -304,11 +302,15 @@
       "use strict";
 
       const byId = (id) => document.getElementById(id);
+      const shellRadius = 6_371_000;
+      const shellMass = 5.9722e24;
+      const earthRotation = 7.2921159e-5;
+      const gravitationalConstant = 6.67430e-11;
+      const speedOfLight = 299_792_458;
       const controls = {
         speed: byId("speed"),
         angle: byId("angle"),
-        gravity: byId("gravity"),
-        height: byId("height"),
+        rotation: byId("rotation"),
         time: byId("time")
       };
       const canvas = byId("plot");
@@ -322,14 +324,67 @@
       function parameters() {
         const speed = Number(controls.speed.value);
         const angle = Number(controls.angle.value) * Math.PI / 180;
-        const gravity = Number(controls.gravity.value);
-        const height = Number(controls.height.value);
-        const vx = speed * Math.cos(angle);
-        const vy = speed * Math.sin(angle);
-        const flightTime = (vy + Math.sqrt(vy * vy + 2 * gravity * height)) / gravity;
-        const range = vx * flightTime;
-        const maxHeight = height + vy * vy / (2 * gravity);
-        return { speed, angle, gravity, height, vx, vy, flightTime, range, maxHeight };
+        const rotationFactor = Number(controls.rotation.value);
+        const omegaShell = rotationFactor * earthRotation;
+        const compactness = gravitationalConstant * shellMass / (shellRadius * speedOfLight ** 2);
+        const frameDragOmega = (4 / 3) * compactness * omegaShell;
+        const omega = omegaShell - frameDragOmega;
+        const vxInertial = -speed * Math.sin(angle);
+        const vyInertial = speed * Math.cos(angle) + omega * shellRadius;
+        const inertialSpeed = Math.hypot(vxInertial, vyInertial);
+        const flightTime = -2 * shellRadius * vxInertial / (inertialSpeed ** 2);
+        const distance = inertialSpeed * flightTime;
+        const end = positionAt(flightTime, { vxInertial, vyInertial, omega });
+        const landingAngle = Math.atan2(end.y, end.x);
+        const arcDistance = Math.abs(landingAngle) * shellRadius;
+        const surfaceDensity = shellMass / (4 * Math.PI * shellRadius ** 2);
+        const clockRate = Math.sqrt(1 - 2 * compactness - (omegaShell * shellRadius / speedOfLight) ** 2);
+        const clockLagMicrosecondsPerDay = (1 - clockRate) * 86_400_000_000;
+        return {
+          speed, angle, rotationFactor, omegaShell, omega, frameDragOmega,
+          compactness, clockRate, clockLagMicrosecondsPerDay,
+          vxInertial, vyInertial, inertialSpeed, flightTime, distance,
+          landingAngle, arcDistance, surfaceDensity
+        };
+      }
+
+      function positionAt(time, p) {
+        const xInertial = shellRadius + p.vxInertial * time;
+        const yInertial = p.vyInertial * time;
+        const rotation = p.omega * time;
+        const cosine = Math.cos(rotation);
+        const sine = Math.sin(rotation);
+        return {
+          x: xInertial * cosine + yInertial * sine,
+          y: -xInertial * sine + yInertial * cosine
+        };
+      }
+
+      function velocityAt(time, p, position = positionAt(time, p)) {
+        const rotation = p.omega * time;
+        const cosine = Math.cos(rotation);
+        const sine = Math.sin(rotation);
+        const vx = p.vxInertial * cosine + p.vyInertial * sine;
+        const vy = -p.vxInertial * sine + p.vyInertial * cosine;
+        return { x: vx + p.omega * position.y, y: vy - p.omega * position.x };
+      }
+
+      function accelerationAt(time, p, position, velocity) {
+        return {
+          x: 2 * p.omega * velocity.y + p.omega ** 2 * position.x,
+          y: -2 * p.omega * velocity.x + p.omega ** 2 * position.y
+        };
+      }
+
+      function hamiltonianAt(position, velocity, p) {
+        const canonicalMomentum = {
+          x: velocity.x - p.omega * position.y,
+          y: velocity.y + p.omega * position.x
+        };
+        const angularMomentum = position.x * canonicalMomentum.y - position.y * canonicalMomentum.x;
+        const kinetic = 0.5 * (canonicalMomentum.x ** 2 + canonicalMomentum.y ** 2);
+        const potential = -gravitationalConstant * shellMass / shellRadius;
+        return kinetic - p.omega * angularMomentum + potential;
       }
 
       function format(value, unit) {
@@ -372,67 +427,43 @@
         const height = rect.height;
         const p = parameters();
         const t = Math.min(elapsed, p.flightTime);
-        const xNow = p.vx * t;
-        const yNow = Math.max(0, p.height + p.vy * t - 0.5 * p.gravity * t * t);
-        const vxNow = p.vx;
-        const vyNow = p.vy - p.gravity * t;
-        const left = width < 500 ? 48 : 62;
-        const right = 18;
-        const top = 24;
-        const bottom = 40;
-        const plotWidth = width - left - right;
-        const plotHeight = height - top - bottom;
-        const maxX = Math.max(p.range, 1);
-        const maxY = Math.max(p.maxHeight, 1);
-        const px = (x) => left + x / maxX * plotWidth;
-        const py = (y) => top + plotHeight - y / maxY * plotHeight;
+        const margin = width < 500 ? 28 : 42;
+        const centerX = width / 2;
+        const centerY = height / 2;
+        const displayRadius = Math.max(10, Math.min((width - 2 * margin) / 2, (height - 2 * margin) / 2));
+        const toCanvas = (point) => ({
+          x: centerX + point.x / shellRadius * displayRadius,
+          y: centerY - point.y / shellRadius * displayRadius
+        });
+        const position = positionAt(t, p);
+        const velocity = velocityAt(t, p, position);
+        const acceleration = accelerationAt(t, p, position, velocity);
+        const currentSpeed = Math.hypot(velocity.x, velocity.y);
 
         context.clearRect(0, 0, width, height);
         context.fillStyle = "#151b29";
         context.fillRect(0, 0, width, height);
 
-        context.font = "11px system-ui, sans-serif";
-        context.textAlign = "right";
-        context.textBaseline = "middle";
-        for (let i = 0; i <= 4; i += 1) {
-          const value = maxY * i / 4;
-          const y = py(value);
-          context.strokeStyle = "#30394c";
-          context.lineWidth = 1;
-          context.beginPath();
-          context.moveTo(left, y);
-          context.lineTo(width - right, y);
-          context.stroke();
-          context.fillStyle = "#aab4ca";
-          context.fillText(formatter.format(value), left - 8, y);
-        }
-
+        context.strokeStyle = "#64718b";
+        context.lineWidth = Math.max(4, displayRadius * 0.025);
+        context.beginPath();
+        context.arc(centerX, centerY, displayRadius, 0, Math.PI * 2);
+        context.stroke();
+        context.strokeStyle = "#30394c";
+        context.lineWidth = 1;
+        context.setLineDash([5, 6]);
+        context.beginPath();
+        context.moveTo(centerX - displayRadius, centerY);
+        context.lineTo(centerX + displayRadius, centerY);
+        context.moveTo(centerX, centerY - displayRadius);
+        context.lineTo(centerX, centerY + displayRadius);
+        context.stroke();
+        context.setLineDash([]);
+        context.font = "12px system-ui, sans-serif";
+        context.fillStyle = "#aab4ca";
         context.textAlign = "center";
         context.textBaseline = "top";
-        for (let i = 0; i <= 4; i += 1) {
-          const value = maxX * i / 4;
-          const x = px(value);
-          context.strokeStyle = "#30394c";
-          context.beginPath();
-          context.moveTo(x, top);
-          context.lineTo(x, height - bottom);
-          context.stroke();
-          context.fillStyle = "#aab4ca";
-          context.fillText(formatter.format(value), x, height - bottom + 8);
-        }
-
-        context.strokeStyle = "#73809a";
-        context.lineWidth = 1.5;
-        context.beginPath();
-        context.moveTo(left, top);
-        context.lineTo(left, height - bottom);
-        context.lineTo(width - right, height - bottom);
-        context.stroke();
-        context.fillStyle = "#aab4ca";
-        context.textAlign = "left";
-        context.fillText("y (m)", left, 7);
-        context.textAlign = "right";
-        context.fillText("x (m)", width - right, height - 19);
+        context.fillText("wnętrze · promień 6371 km · masa 1 Ziemi", centerX, 9);
 
         context.strokeStyle = "#d6ff63";
         context.lineWidth = 3;
@@ -440,30 +471,34 @@
         const samples = 160;
         for (let i = 0; i <= samples; i += 1) {
           const sampleTime = p.flightTime * i / samples;
-          const x = px(p.vx * sampleTime);
-          const y = py(Math.max(0, p.height + p.vy * sampleTime - 0.5 * p.gravity * sampleTime * sampleTime));
-          if (i === 0) context.moveTo(x, y);
-          else context.lineTo(x, y);
+          const point = toCanvas(positionAt(sampleTime, p));
+          if (i === 0) context.moveTo(point.x, point.y);
+          else context.lineTo(point.x, point.y);
         }
         context.stroke();
 
-        const ballX = px(xNow);
-        const ballY = py(yNow);
+        const ball = toCanvas(position);
         context.fillStyle = "#d6ff63";
         context.beginPath();
-        context.arc(ballX, ballY, 6, 0, Math.PI * 2);
+        context.arc(ball.x, ball.y, 6, 0, Math.PI * 2);
         context.fill();
 
-        const velocityScale = 0.18 * Math.min(plotWidth / Math.max(p.speed, 1), plotHeight / Math.max(p.speed, 1));
-        const vEndX = ballX + vxNow * velocityScale;
-        const vEndY = ballY - vyNow * velocityScale;
-        arrow(ballX, ballY, vEndX, vEndY, "#6de3ff", "v");
-        const accelerationLength = Math.max(24, plotHeight * 0.13);
-        arrow(ballX, ballY + 9, ballX, Math.min(height - bottom - 6, ballY + 9 + accelerationLength), "#ffad66", "a");
+        const velocityLength = Math.max(20, Math.min(58, displayRadius * 0.22));
+        const velocityScale = velocityLength / Math.max(currentSpeed, 1);
+        arrow(ball.x, ball.y, ball.x + velocity.x * velocityScale, ball.y - velocity.y * velocityScale, "#6de3ff", "v′");
+        const accelerationLength = Math.max(18, Math.min(48, displayRadius * 0.18));
+        const accelerationScale = accelerationLength / Math.max(Math.hypot(acceleration.x, acceleration.y), 0.001);
+        arrow(ball.x, ball.y, ball.x + acceleration.x * accelerationScale, ball.y - acceleration.y * accelerationScale, "#ffad66", "a′");
 
-        byId("velocityVector").textContent = `(${formatter.format(vxNow)}; ${formatter.format(vyNow)}) m/s`;
-        byId("accelerationVector").textContent = `(0; −${formatter.format(p.gravity)}) m/s²`;
-        byId("speedNowResult").textContent = format(Math.hypot(vxNow, vyNow), "m/s");
+        byId("velocityVector").textContent = `(${formatter.format(velocity.x)}; ${formatter.format(velocity.y)}) m/s`;
+        byId("accelerationVector").textContent = `(${formatter.format(acceleration.x)}; ${formatter.format(acceleration.y)}) m/s²`;
+        byId("speedNowResult").textContent = format(currentSpeed, "m/s");
+        const hNow = hamiltonianAt(position, velocity, p);
+        const initialPosition = positionAt(0, p);
+        const initialVelocity = velocityAt(0, p, initialPosition);
+        const hInitial = hamiltonianAt(initialPosition, initialVelocity, p);
+        byId("hamiltonianReadout").textContent =
+          `Hamiltonian właściwy h = ${formatter.format(hNow)} J/kg · zmiana od startu Δh = ${formatter.format(hNow - hInitial)} J/kg (powinien być stały).`;
       }
 
       function update(resetTime = true) {
@@ -476,11 +511,12 @@
         }
         byId("speedValue").textContent = format(p.speed, "m/s");
         byId("angleValue").textContent = `${formatter.format(p.angle * 180 / Math.PI)}°`;
-        byId("gravityValue").textContent = format(p.gravity, "m/s²");
-        byId("heightValue").textContent = format(p.height, "m");
+        byId("rotationValue").textContent = `${formatter.format(p.rotationFactor)}× · ${formatter.format(p.omegaShell * 3600 * 180 / Math.PI)}°/h`;
         byId("flightResult").textContent = format(p.flightTime, "s");
-        byId("rangeResult").textContent = format(p.range, "m");
-        byId("maxHeightResult").textContent = format(p.maxHeight, "m");
+        byId("rangeResult").textContent = format(p.distance, "m");
+        byId("arcResult").textContent = format(p.arcDistance / 1000, "km");
+        byId("relativityReadout").textContent =
+          `OTW (słabe pole): ε = ${p.compactness.toExponential(3)}, wleczenie ≈ ${p.frameDragOmega.toExponential(3)} rad/s, dylatacja grawitacyjna + kinetyczna ≈ ${formatter.format(p.clockLagMicrosecondsPerDay)} μs/dobę. Powłoka: σ ≈ ${formatter.format(p.surfaceDensity)} kg/m²; a_odśr. na równiku ≈ ${formatter.format(p.omega ** 2 * shellRadius)} m/s².`;
         byId("flightLimit").textContent = format(p.flightTime, "s");
         controls.time.max = String(p.flightTime);
         controls.time.value = String(Math.min(elapsed, p.flightTime));
@@ -538,8 +574,7 @@
       byId("absurd").addEventListener("click", () => {
         controls.speed.value = "50000";
         controls.angle.value = "89";
-        controls.gravity.value = "0.1";
-        controls.height.value = "10000";
+        controls.rotation.value = "10";
         update(true);
       });
       controls.time.addEventListener("input", () => {
