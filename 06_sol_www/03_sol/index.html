@@ -39,7 +39,7 @@
       outline-offset: 3px;
     }
 
-    .wrap { width: min(1180px, calc(100% - 2rem)); margin-inline: auto; }
+    .wrap { width: min(1640px, calc(100% - 2rem)); margin-inline: auto; }
     .top { padding: clamp(2rem, 6vw, 4.5rem) 0 1.5rem; }
     .eyebrow {
       margin: 0 0 .55rem;
@@ -74,16 +74,33 @@
     .notice strong { color: var(--orange); white-space: nowrap; }
     .notice span { min-width: 0; }
 
-    .simulator { display: grid; gap: 1rem; padding-bottom: 2rem; }
-    .simulator > form { order: 2; }
-    .simulator > div { order: 1; }
+    .simulator {
+      display: grid;
+      grid-template-columns: minmax(0, 1.8fr) minmax(300px, .8fr);
+      align-items: start;
+      gap: 1rem;
+      padding-bottom: 2rem;
+    }
+    .simulator > form { grid-column: 2; grid-row: 1; }
+    .simulator > div { grid-column: 1; grid-row: 1; min-width: 0; }
     .panel {
       background: rgb(25 31 46 / 94%);
       border: 1px solid var(--line);
       border-radius: 1rem;
       box-shadow: 0 18px 55px rgb(0 0 0 / 18%);
     }
-    .controls { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .35rem 1rem; padding: 1.15rem; }
+    .controls {
+      position: sticky;
+      top: 1rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: .2rem .8rem;
+      max-height: calc(100vh - 2rem);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 1rem;
+      scrollbar-color: var(--line) transparent;
+    }
     .section-title {
       display: flex;
       align-items: center;
@@ -122,7 +139,7 @@
       cursor: pointer;
     }
     .range-limits { display: flex; justify-content: space-between; color: var(--muted); font-size: .72rem; }
-    .actions { display: grid; grid-column: span 2; grid-template-columns: 1fr 1fr; gap: .5rem; align-self: center; margin-top: .5rem; }
+    .actions { display: grid; grid-column: 1 / -1; grid-template-columns: 1fr 1fr; gap: .5rem; align-self: center; margin-top: .5rem; }
     .actions button, .preset {
       min-height: 2.7rem;
       padding: .55rem .7rem;
@@ -140,11 +157,12 @@
       border-color: var(--lime);
     }
     .actions .primary:hover { background: #e3ff9b; }
+    .preset, .control-time, .controls .section-title { grid-column: 1 / -1; }
     .preset { width: 100%; min-height: 2.7rem; margin-top: .5rem; color: var(--cyan); }
     .control-time { margin-top: .5rem; padding-top: .4rem; border-top: 1px solid var(--line); }
     .control-time input { accent-color: var(--cyan); }
 
-    .stage { min-width: 0; overflow: hidden; }
+    .stage { position: sticky; top: 1rem; min-width: 0; overflow: hidden; }
     .stage-head {
       display: flex;
       flex-wrap: wrap;
@@ -154,7 +172,7 @@
     }
     .stage-head h2 { margin: 0; font-size: 1rem; }
     .status { color: var(--muted); font-size: .8rem; }
-    canvas { display: block; width: 100%; aspect-ratio: 1.9; }
+    canvas { display: block; width: 100%; aspect-ratio: 1.55; }
     .legend {
       display: flex;
       flex-wrap: wrap;
@@ -190,15 +208,23 @@
     code { color: var(--cyan); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
     footer { padding: 1rem 0 2rem; color: var(--muted); font-size: .78rem; }
 
-    @media (max-width: 900px) {
-      .notice { flex-wrap: wrap; }
+    @media (max-width: 1050px) {
+      .simulator { grid-template-columns: minmax(0, 1fr); }
+      .simulator > form, .simulator > div { grid-column: 1; }
+      .simulator > form { grid-row: 2; position: static; max-height: none; }
+      .simulator > div { grid-row: 1; }
+      .stage { position: static; }
       .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .controls .section-title, .actions, .preset, .control-time { grid-column: 1 / -1; }
+      canvas { aspect-ratio: 1.5; }
+    }
+    @media (max-width: 900px) {
+      .notice { flex-wrap: wrap; }
       .readouts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      canvas { aspect-ratio: 1.35; }
+      canvas { aspect-ratio: 1.2; }
     }
     @media (max-width: 420px) {
-      .wrap { width: min(100% - 1rem, 1180px); }
+      .wrap { width: min(100% - 1rem, 1640px); }
       .notice { display: block; }
       .notice strong { display: block; margin-bottom: .2rem; }
       .controls { grid-template-columns: 1fr; padding-inline: .85rem; }
@@ -206,6 +232,7 @@
       .stage-head { padding-inline: .85rem; }
       .readouts { gap: .45rem; }
       .metric { padding: .7rem; }
+      canvas { aspect-ratio: 1; }
     }
   </style>
 </head>
@@ -213,7 +240,7 @@
   <header class="top wrap">
     <p class="eyebrow">Laboratorium mechaniki · wnętrze planety</p>
     <h1>Rzut na <span>wklęsłej Ziemi.</span></h1>
-    <p class="lede">Wyobraź sobie, że stoisz po wewnętrznej stronie pustej, wklęsłej Ziemi. Zmieniaj parametry powłoki i wyrzutu, a duży przekrój pokaże tor w jej obracającym się układzie.</p>
+    <p class="lede">Wyobraź sobie, że stoisz po wewnętrznej stronie pustej, wklęsłej Ziemi. Zmieniaj parametry powłoki i wyrzutu, a duży przekrój pokaże tor w jej obracającym się układzie. Na szerokim ekranie suwaki są obok wykresu; na telefonie układają się pod nim.</p>
     <aside class="notice">
       <strong>Jasny podział teorii — bez udawanych poprawek.</strong>
       <span>Tor liczymy w pełnym modelu Newtonowskim dla cienkiej, osiowosymetrycznej powłoki z kwadrupolowym rozkładem masy oraz jej obrotem. Nie dopisujemy przybliżonego wleczenia OTW do obracającej się materii. Dokładny wynik OTW podajemy osobno wyłącznie dla statycznej, sferycznej powłoki. Konstrukcja wymaga nierealnej wytrzymałości, a magnetyczne buty są elementem scenariusza.</span>
@@ -236,12 +263,12 @@
         </div>
         <div class="control">
           <label for="j2">Kontrast kwadrupolowy J₂ <output id="j2Value" for="j2"></output></label>
-          <input id="j2" type="range" min="-0.5" max="0.5" step="0.01" value="0">
+          <input id="j2" type="range" min="-0.5" max="0.5" step="0.01" value="0.01">
           <div class="range-limits"><span>więcej masy przy równiku</span><span>więcej przy biegunach</span></div>
         </div>
         <div class="control">
           <label for="rotation">Obrót powłoki <output id="rotationValue" for="rotation"></output></label>
-          <input id="rotation" type="range" min="0" max="10" step="0.01" value="1">
+          <input id="rotation" type="range" min="0" max="10" step="0.01" value="10">
           <div class="range-limits"><span>0×</span><span>10× obrotu Ziemi</span></div>
         </div>
         <div class="control">
@@ -256,7 +283,7 @@
         </div>
         <div class="control">
           <label for="speed">Prędkość względem ściany <output id="speedValue" for="speed"></output></label>
-          <input id="speed" type="range" min="100" max="50000" step="1" value="31415">
+          <input id="speed" type="range" min="100" max="50000" step="1" value="4000">
           <div class="range-limits"><span>100 m/s</span><span>50 000 m/s</span></div>
         </div>
         <div class="control">
@@ -529,6 +556,14 @@
         if (!bounds.width || !bounds.height) return;
         const width = bounds.width;
         const height = bounds.height;
+        const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+        const pixelWidth = Math.round(width * pixelRatio);
+        const pixelHeight = Math.round(height * pixelRatio);
+        if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+          canvas.width = pixelWidth;
+          canvas.height = pixelHeight;
+        }
+        ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
         const p = getModel();
         const current = stateAt(Math.min(elapsed, p.flightTime), p);
         const basisOut = p.n;
@@ -544,17 +579,35 @@
         const rotating = rotatingState(current, current.time, p);
 
         ctx.clearRect(0, 0, width, height);
-        ctx.fillStyle = "#151b29";
+        const backdrop = ctx.createRadialGradient(centerX, centerY, displayRadius * .12, centerX, centerY, displayRadius * 1.2);
+        backdrop.addColorStop(0, "#202b42");
+        backdrop.addColorStop(.72, "#151b29");
+        backdrop.addColorStop(1, "#10141f");
+        ctx.fillStyle = backdrop;
         ctx.fillRect(0, 0, width, height);
-        ctx.strokeStyle = "#73809a";
-        ctx.lineWidth = Math.max(5, displayRadius * .025);
+        ctx.fillStyle = "#242d3e";
+        const interior = ctx.createRadialGradient(centerX, centerY, displayRadius * .08, centerX, centerY, displayRadius);
+        interior.addColorStop(0, "#27334a");
+        interior.addColorStop(.82, "#202a3d");
+        interior.addColorStop(1, "#303b50");
+        ctx.fillStyle = interior;
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, displayRadius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.save();
+        ctx.shadowColor = "#8ca2c8";
+        ctx.shadowBlur = Math.max(14, displayRadius * .055);
+        ctx.strokeStyle = "#9caecb";
+        ctx.lineWidth = Math.max(7, displayRadius * .035);
         ctx.beginPath();
         ctx.arc(centerX, centerY, displayRadius, 0, Math.PI * 2);
         ctx.stroke();
-        ctx.fillStyle = "#242d3e";
+        ctx.restore();
+        ctx.strokeStyle = "rgb(214 255 99 / 24%)";
+        ctx.lineWidth = Math.max(1, displayRadius * .004);
         ctx.beginPath();
-        ctx.arc(centerX, centerY, displayRadius - ctx.lineWidth, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.arc(centerX, centerY, displayRadius - ctx.lineWidth * 4, 0, Math.PI * 2);
+        ctx.stroke();
         ctx.font = "12px system-ui, sans-serif";
         ctx.fillStyle = "#aab4ca";
         ctx.textAlign = "center";
@@ -563,8 +616,17 @@
         ctx.textBaseline = "alphabetic";
         ctx.fillText("rzut 2D; liczony tor jest 3D", centerX, height - 12);
 
-        ctx.strokeStyle = "#d6ff63";
-        ctx.lineWidth = 3;
+        const trajectoryColor = ctx.createLinearGradient(centerX - displayRadius, centerY + displayRadius, centerX + displayRadius, centerY - displayRadius);
+        trajectoryColor.addColorStop(0, "#6de3ff");
+        trajectoryColor.addColorStop(.48, "#d6ff63");
+        trajectoryColor.addColorStop(1, "#ffad66");
+        ctx.save();
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.shadowColor = "#a9ff59";
+        ctx.shadowBlur = Math.max(18, displayRadius * .065);
+        ctx.strokeStyle = "rgba(214,255,99,.25)";
+        ctx.lineWidth = Math.max(12, displayRadius * .04);
         ctx.beginPath();
         p.samples.forEach((sample, index) => {
           const point = project(rotateZ(sample.r, -p.omega * sample.time));
@@ -572,6 +634,71 @@
           else ctx.lineTo(point.x, point.y);
         });
         ctx.stroke();
+        ctx.shadowBlur = Math.max(8, displayRadius * .025);
+        ctx.strokeStyle = trajectoryColor;
+        ctx.lineWidth = Math.max(5, displayRadius * .014);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.save();
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.strokeStyle = "#f4ffce";
+        ctx.shadowColor = "#d6ff63";
+        ctx.shadowBlur = 12;
+        ctx.lineWidth = Math.max(2, displayRadius * .006);
+        ctx.beginPath();
+        let progressStarted = false;
+        for (let index = 0; index < p.samples.length; index += 1) {
+          const sample = p.samples[index];
+          if (sample.time > current.time) {
+            if (index > 0) {
+              const previous = p.samples[index - 1];
+              const fraction = (current.time - previous.time) / (sample.time - previous.time);
+              const partial = interpolateState(previous, sample, fraction);
+              const point = project(rotateZ(partial.r, -p.omega * partial.time));
+              if (!progressStarted) {
+                const start = project(rotateZ(p.samples[0].r, 0));
+                ctx.moveTo(start.x, start.y);
+                progressStarted = true;
+              }
+              ctx.lineTo(point.x, point.y);
+            }
+            break;
+          }
+          const point = project(rotateZ(sample.r, -p.omega * sample.time));
+          if (!progressStarted) {
+            ctx.moveTo(point.x, point.y);
+            progressStarted = true;
+          } else {
+            ctx.lineTo(point.x, point.y);
+          }
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        const startPoint = project(p.r0);
+        ctx.fillStyle = "#6de3ff";
+        ctx.beginPath();
+        ctx.arc(startPoint.x, startPoint.y, Math.max(5, displayRadius * .014), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#e7fbff";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(startPoint.x, startPoint.y, Math.max(9, displayRadius * .023), 0, Math.PI * 2);
+        ctx.stroke();
+        if (p.landed) {
+          const landingPoint = project(rotateZ(p.state.r, -p.omega * p.flightTime));
+          ctx.fillStyle = "#ffad66";
+          ctx.beginPath();
+          ctx.arc(landingPoint.x, landingPoint.y, Math.max(6, displayRadius * .016), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#fff0df";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(landingPoint.x, landingPoint.y, Math.max(10, displayRadius * .025), 0, Math.PI * 2);
+          ctx.stroke();
+        }
 
         const position = rotateZ(current.r, -p.omega * current.time);
         const point = project(position);
@@ -579,7 +706,7 @@
         const acceleration = rotating.a;
         ctx.fillStyle = "#d6ff63";
         ctx.beginPath();
-        ctx.arc(point.x, point.y, 7, 0, Math.PI * 2);
+        ctx.arc(point.x, point.y, Math.max(7, displayRadius * .019), 0, Math.PI * 2);
         ctx.fill();
         const vx = dot(velocity, basisAlong);
         const vy = dot(velocity, basisOut);
