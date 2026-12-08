@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101522">
-  <meta name="description" content="Symulator rzutu na wewnętrznej powierzchni hipotetycznej, stabilizowanej powłoki o masie i promieniu Ziemi. Zobacz twierdzenie Newtona i skutki obrotu.">
+  <meta name="description" content="Numeryczny model rzutu na wewnętrznej powierzchni wklęsłej Ziemi: obrót, rozkład masy, Hamiltonian i jawne granice teorii.">
   <title>Rzut na wklęsłej Ziemi — symulator powłoki</title>
   <style>
     :root {
@@ -72,27 +72,25 @@
       font-size: .92rem;
     }
     .notice strong { color: var(--orange); white-space: nowrap; }
+    .notice span { min-width: 0; }
 
-    .simulator {
-      display: grid;
-      grid-template-columns: minmax(255px, .75fr) minmax(0, 1.7fr);
-      gap: 1rem;
-      align-items: start;
-      padding-bottom: 2rem;
-    }
+    .simulator { display: grid; gap: 1rem; padding-bottom: 2rem; }
+    .simulator > form { order: 2; }
+    .simulator > div { order: 1; }
     .panel {
       background: rgb(25 31 46 / 94%);
       border: 1px solid var(--line);
       border-radius: 1rem;
       box-shadow: 0 18px 55px rgb(0 0 0 / 18%);
     }
-    .controls { padding: 1.15rem; }
+    .controls { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .35rem 1rem; padding: 1.15rem; }
     .section-title {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: .5rem;
-      margin: 0 0 1rem;
+      grid-column: 1 / -1;
+      margin: 0 0 .4rem;
       font-size: 1rem;
     }
     .tag {
@@ -106,7 +104,7 @@
       letter-spacing: .08em;
       text-transform: uppercase;
     }
-    .control { margin: 1.05rem 0; }
+    .control { min-width: 0; margin: .55rem 0; }
     .control label {
       display: flex;
       justify-content: space-between;
@@ -124,7 +122,7 @@
       cursor: pointer;
     }
     .range-limits { display: flex; justify-content: space-between; color: var(--muted); font-size: .72rem; }
-    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-top: 1.2rem; }
+    .actions { display: grid; grid-column: span 2; grid-template-columns: 1fr 1fr; gap: .5rem; align-self: center; margin-top: .5rem; }
     .actions button, .preset {
       min-height: 2.7rem;
       padding: .55rem .7rem;
@@ -142,8 +140,8 @@
       border-color: var(--lime);
     }
     .actions .primary:hover { background: #e3ff9b; }
-    .preset { width: 100%; margin-top: .55rem; color: var(--cyan); }
-    .control-time { margin-top: 1.3rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+    .preset { width: 100%; min-height: 2.7rem; margin-top: .5rem; color: var(--cyan); }
+    .control-time { margin-top: .5rem; padding-top: .4rem; border-top: 1px solid var(--line); }
     .control-time input { accent-color: var(--cyan); }
 
     .stage { min-width: 0; overflow: hidden; }
@@ -156,7 +154,7 @@
     }
     .stage-head h2 { margin: 0; font-size: 1rem; }
     .status { color: var(--muted); font-size: .8rem; }
-    canvas { display: block; width: 100%; aspect-ratio: 1.72; }
+    canvas { display: block; width: 100%; aspect-ratio: 1.9; }
     .legend {
       display: flex;
       flex-wrap: wrap;
@@ -192,8 +190,10 @@
     code { color: var(--cyan); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
     footer { padding: 1rem 0 2rem; color: var(--muted); font-size: .78rem; }
 
-    @media (max-width: 780px) {
-      .simulator { grid-template-columns: 1fr; }
+    @media (max-width: 900px) {
+      .notice { flex-wrap: wrap; }
+      .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .controls .section-title, .actions, .preset, .control-time { grid-column: 1 / -1; }
       .readouts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       canvas { aspect-ratio: 1.35; }
     }
@@ -201,7 +201,9 @@
       .wrap { width: min(100% - 1rem, 1180px); }
       .notice { display: block; }
       .notice strong { display: block; margin-bottom: .2rem; }
-      .controls, .stage-head { padding-inline: .85rem; }
+      .controls { grid-template-columns: 1fr; padding-inline: .85rem; }
+      .controls .section-title, .actions, .preset, .control-time { grid-column: 1; }
+      .stage-head { padding-inline: .85rem; }
       .readouts { gap: .45rem; }
       .metric { padding: .7rem; }
     }
@@ -211,27 +213,31 @@
   <header class="top wrap">
     <p class="eyebrow">Laboratorium mechaniki · wnętrze planety</p>
     <h1>Rzut na <span>wklęsłej Ziemi.</span></h1>
-    <p class="lede">Wyobraź sobie, że stoisz po wewnętrznej stronie pustej, kulistej Ziemi. Zmieniaj kąt, prędkość i tempo obrotu, a symulator pokaże lot względem obracającej się powłoki.</p>
+    <p class="lede">Wyobraź sobie, że stoisz po wewnętrznej stronie pustej, wklęsłej Ziemi. Zmieniaj parametry powłoki i wyrzutu, a duży przekrój pokaże tor w jej obracającym się układzie.</p>
     <aside class="notice">
-      <strong>Współczesna fizyka, nierealna konstrukcja.</strong>
-      <span>Newtonowskie twierdzenie o powłoce daje wewnątrz g = 0; w OTW odpowiada temu twierdzenie Birkhoffa dla nierotującej sfery. Wolny obrót dodaje bardzo małe wleczenie układów inercjalnych. Sama powłoka nie utrzymałaby się: zakładamy cudowny materiał konstrukcyjny, a astronautę przypinają magnetyczne buty.</span>
+      <strong>Jasny podział teorii — bez udawanych poprawek.</strong>
+      <span>Tor liczymy w pełnym modelu Newtonowskim dla cienkiej, osiowosymetrycznej powłoki z kwadrupolowym rozkładem masy oraz jej obrotem. Nie dopisujemy przybliżonego wleczenia OTW do obracającej się materii. Dokładny wynik OTW podajemy osobno wyłącznie dla statycznej, sferycznej powłoki. Konstrukcja wymaga nierealnej wytrzymałości, a magnetyczne buty są elementem scenariusza.</span>
     </aside>
   </header>
 
   <main class="wrap">
     <section class="simulator" aria-label="Interaktywny symulator rzutu ukośnego">
       <form class="panel controls" id="controls">
-        <h2 class="section-title">Parametry startowe <span class="tag">3 suwaki</span></h2>
-
+        <h2 class="section-title">Powłoka, wyrzut i obserwator <span class="tag">8 parametrów</span></h2>
         <div class="control">
-          <label for="speed">Prędkość względem ściany <output id="speedValue" for="speed"></output></label>
-          <input id="speed" type="range" min="100" max="50000" step="1" value="31415">
-          <div class="range-limits"><span>100 m/s</span><span>50 000 m/s</span></div>
+          <label for="mass">Masa powłoki <output id="massValue" for="mass"></output></label>
+          <input id="mass" type="range" min="0.5" max="2" step="0.01" value="1">
+          <div class="range-limits"><span>0,5 M⊕</span><span>2 M⊕</span></div>
         </div>
         <div class="control">
-          <label for="angle">Kąt wyrzutu <output id="angleValue" for="angle"></output></label>
-          <input id="angle" type="range" min="1" max="89" step="1" value="73">
-          <div class="range-limits"><span>1°</span><span>89°</span></div>
+          <label for="radius">Promień powłoki <output id="radiusValue" for="radius"></output></label>
+          <input id="radius" type="range" min="3001" max="20001" step="10" value="6371">
+          <div class="range-limits"><span>3000 km</span><span>20 000 km</span></div>
+        </div>
+        <div class="control">
+          <label for="j2">Kontrast kwadrupolowy J₂ <output id="j2Value" for="j2"></output></label>
+          <input id="j2" type="range" min="-0.5" max="0.5" step="0.01" value="0">
+          <div class="range-limits"><span>więcej masy przy równiku</span><span>więcej przy biegunach</span></div>
         </div>
         <div class="control">
           <label for="rotation">Obrót powłoki <output id="rotationValue" for="rotation"></output></label>
@@ -239,6 +245,30 @@
           <div class="range-limits"><span>0×</span><span>10× obrotu Ziemi</span></div>
         </div>
         <div class="control">
+          <label for="latitude">Szerokość startu <output id="latitudeValue" for="latitude"></output></label>
+          <input id="latitude" type="range" min="-80" max="80" step="1" value="30">
+          <div class="range-limits"><span>80° S</span><span>80° N</span></div>
+        </div>
+        <div class="control">
+          <label for="azimuth">Azymut wyrzutu <output id="azimuthValue" for="azimuth"></output></label>
+          <input id="azimuth" type="range" min="0" max="360" step="1" value="90">
+          <div class="range-limits"><span>północ</span><span>360°</span></div>
+        </div>
+        <div class="control">
+          <label for="speed">Prędkość względem ściany <output id="speedValue" for="speed"></output></label>
+          <input id="speed" type="range" min="100" max="50000" step="1" value="31415">
+          <div class="range-limits"><span>100 m/s</span><span>50 000 m/s</span></div>
+        </div>
+        <div class="control">
+          <label for="angle">Kąt do powierzchni <output id="angleValue" for="angle"></output></label>
+          <input id="angle" type="range" min="1" max="89" step="1" value="73">
+          <div class="range-limits"><span>1°</span><span>89° do środka</span></div>
+        </div>
+        <div class="control control-time">
+          <label for="time">Czas symulacji <output id="timeValue" for="time"></output></label>
+          <input id="time" type="range" min="0" max="1" step="any" value="0">
+          <div class="range-limits"><span>Start</span><span id="flightLimit"></span></div>
+        </div>
         <div class="actions" aria-label="Sterowanie symulacją">
           <button class="primary" id="play" type="button">▶ Start</button>
           <button id="pause" type="button">Ⅱ Pauza</button>
@@ -246,18 +276,12 @@
           <button id="reset" type="button">↺ Od początku</button>
         </div>
         <button class="preset" id="absurd" type="button">⚡ Tryb: pi razy drzwi przez kosmos</button>
-
-        <div class="control control-time">
-          <label for="time">Czas symulacji <output id="timeValue" for="time"></output></label>
-          <input id="time" type="range" min="0" max="1" step="any" value="0">
-          <div class="range-limits"><span>Start</span><span id="flightLimit"></span></div>
-        </div>
       </form>
 
       <div>
         <section class="panel stage" aria-labelledby="plotTitle">
           <div class="stage-head">
-            <h2 id="plotTitle">Przekrój wnętrza i tor lotu</h2>
+            <h2 id="plotTitle">Wielkoskalowy przekrój wklęsłej Ziemi i tor lotu</h2>
             <span class="status" id="status" role="status" aria-live="polite">Gotowy do startu</span>
           </div>
           <canvas id="plot" role="img" aria-label="Przekrój sferycznej powłoki, tor lotu oraz wektory prędkości i przyspieszenia">
@@ -273,14 +297,16 @@
         <dl class="readouts" aria-live="polite">
           <div class="panel metric"><dt>Czas do ściany</dt><dd id="flightResult"></dd></div>
           <div class="panel metric"><dt>Droga w próżni</dt><dd id="rangeResult"></dd></div>
-          <div class="panel metric"><dt>Łuk po powłoce</dt><dd id="arcResult"></dd></div>
+          <div class="panel metric"><dt>Najkrótszy łuk do lądowania</dt><dd id="arcResult"></dd></div>
           <div class="panel metric"><dt>Prędkość względem ściany</dt><dd id="speedNowResult"></dd></div>
+          <div class="panel metric"><dt>Pole grawitacyjne teraz</dt><dd id="gravityNowResult"></dd></div>
           <div class="panel vectors">
             <p><strong>Wektor prędkości względem powłoki:</strong> <span id="velocityVector"></span></p>
             <p><strong>Wektor przyspieszenia pozornego:</strong> <span id="accelerationVector"></span></p>
-            <p><strong>Pole Newtona:</strong> g = 0 m/s² · <strong>Masa:</strong> 5,9722 × 10²⁴ kg · <strong>Promień:</strong> 6371 km.</p>
+            <p id="shellStats"></p>
             <p id="hamiltonianReadout"></p>
             <p id="relativityReadout"></p>
+            <p id="projectionReadout"></p>
             <p>Strzałki są poglądowo skalowane. a′ to przyspieszenie w obracającym się układzie powłoki, nie lokalna siła grawitacji.</p>
           </div>
         </dl>
@@ -288,10 +314,11 @@
     </section>
 
     <section class="math" aria-labelledby="modelTitle">
-      <h2 id="modelTitle">Model: Newton, obrót i słabe pole OTW</h2>
-      <p><strong>1. Grawitacja.</strong> Dla cienkiej, jednorodnej powłoki o masie <code>M = 5,9722 × 10²⁴ kg</code> i promieniu <code>R = 6371 km</code> twierdzenie Newtona daje <code>g = 0</code> wszędzie w pustym wnętrzu. W ogólnej teorii względności (OTW) statyczny, sferyczny przypadek opisuje twierdzenie Birkhoffa: wnętrze jest lokalnie płaskie, ale potencjał powłoki przesuwa tempo zegarów względem dalekiego obserwatora.</p>
-      <p><strong>2. Rzut i obrót.</strong> W lokalnym układzie inercjalnym pocisk porusza się po prostej: <code>r(t) = r₀ + v₀t</code>. Obracający się układ powłoki widzi zakrzywiony tor oraz przyspieszenie <code>a′ = −2Ω × v′ − Ω × (Ω × r)</code> (Coriolisa i odśrodkowe). Z lagranżjanu właściwego <code>ℒ = |v′ + Ω × r|²/2 − Φ</code> wynika kanoniczny pęd na jednostkę masy <code>p = v′ + Ω × r</code> oraz zachowany Hamiltonian <code>h = |p|²/2 − ΩLz + Φ</code>, gdzie <code>Lz = (r × p)z</code>, a wewnątrz powłoki <code>Φ = −GM/R</code> jest stałe. <code>Ω</code> uwzględnia przybliżone słabopolowe wleczenie układów inercjalnych; to nie jest pełny Hamiltonian OTW.</p>
-      <p><strong>3. Skala i uczciwe zastrzeżenia.</strong> Bezwymiarowy parametr relatywistyczny to <code>ε = GM/(Rc²) ≈ 6,96 × 10⁻¹⁰</code>; dlatego poprawki są malutkie, choć mierzalne zegarem: około 60 mikrosekund na dobę. Powierzchniowa gęstość powłoki wyniosłaby <code>M/(4πR²) ≈ 1,17 × 10¹⁰ kg/m²</code>. Taka powłoka nie jest znanym stabilnym obiektem: jej wytrzymałość, równowaga obrotowa, materiał i powstanie są science fiction. Pomijamy atmosferę, deformacje i wyższe rzędy OTW.</p>
+      <h2 id="modelTitle">Model fizyczny i kontrola jego granic</h2>
+      <p><strong>Gęstość i pole Newtona.</strong> Powłoka jest cienka i ma gęstość powierzchniową <code>σ(θ) = M[1 + J₂P₂(cos θ)]/(4πR²)</code>, gdzie <code>P₂(u) = (3u²−1)/2</code>. Zakres <code>−0,5 ≤ J₂ ≤ 0,5</code> gwarantuje dodatnią gęstość wszędzie. Wnętrzny potencjał tego rozkładu jest dokładnie <code>Φ(r) = −GM/R · [1 + J₂(3z²−r²)/(10R²)]</code>, a pole <code>g = −∇Φ</code>; dla J₂=0 odzyskujemy twierdzenie o powłoce <code>g=0</code>.</p>
+      <p><strong>Hamiltonian i integracja.</strong> W układzie powłoki <code>L = |v′+Ω×r|²/2−Φ</code>, <code>p=v′+Ω×r</code>, <code>H=|p|²/2−ΩLz+Φ</code>. Oś symetrii sprawia, że H jest zachowany. Tor całkujemy w układzie inercjalnym metodą velocity-Verlet, następnie dokładnie obracamy do układu powłoki; ekran pokazuje rzut toru 3D na lokalny przekrój. Raportowana zmiana H pozwala kontrolować błąd numeryczny.</p>
+      <p><strong>OTW — osobny, ścisły przypadek odniesienia.</strong> Dla nierotującej, sferycznej powłoki (J₂=Ω=0) twierdzenie Birkhoffa daje płaskie wnętrze z lapse <code>dτ/dt∞ = √(1−2GM/(Rc²))</code>. To dokładny stosunek czasu własnego do czasu w nieskończoności dla statycznej powłoki; pokazujemy go tylko w tym przypadku. Pełne pole OTW dla obracającej się lub niesferycznej powłoki wymaga samospójnego tensora naprężeń-energii i rozwiązania Einsteina — symulator go nie udaje.</p>
+      <p>Grawitacja Newtonowska, idealna cienka powłoka, brak atmosfery i sztywna rotacja są założeniami modelu. Rzeczywista powłoka o masie Ziemi nie utrzymałaby takiego kształtu; to zabawny eksperyment myślowy, nie opis możliwej planety.</p>
     </section>
   </main>
 
@@ -301,94 +328,322 @@
     (() => {
       "use strict";
 
-      const byId = (id) => document.getElementById(id);
-      const shellRadius = 6_371_000;
-      const shellMass = 5.9722e24;
-      const earthRotation = 7.2921159e-5;
-      const gravitationalConstant = 6.67430e-11;
-      const speedOfLight = 299_792_458;
-      const controls = {
-        speed: byId("speed"),
-        angle: byId("angle"),
-        rotation: byId("rotation"),
-        time: byId("time")
-      };
-      const canvas = byId("plot");
-      const context = canvas.getContext("2d");
-      const formatter = new Intl.NumberFormat("pl-PL", { maximumFractionDigits: 2 });
+      const $ = (id) => document.getElementById(id);
+      const G = 6.67430e-11;
+      const c = 299_792_458;
+      const earthMass = 5.9722e24;
+      const earthOmega = 7.2921159e-5;
+      const controls = Object.fromEntries(
+        ["mass", "radius", "j2", "rotation", "latitude", "azimuth", "speed", "angle", "time"]
+          .map((id) => [id, $(id)])
+      );
+      const canvas = $("plot");
+      const ctx = canvas.getContext("2d");
+      const number = new Intl.NumberFormat("pl-PL", { maximumFractionDigits: 2 });
+      let model;
       let elapsed = 0;
       let playing = false;
-      let previousFrame = 0;
+      let lastFrame = 0;
       let animationFrame = 0;
 
-      function parameters() {
+      const add = (a, b) => a.map((v, i) => v + b[i]);
+      const sub = (a, b) => a.map((v, i) => v - b[i]);
+      const mul = (a, k) => a.map((v) => v * k);
+      const dot = (a, b) => a.reduce((sum, v, i) => sum + v * b[i], 0);
+      const cross = (a, b) => [
+        a[1] * b[2] - a[2] * b[1],
+        a[2] * b[0] - a[0] * b[2],
+        a[0] * b[1] - a[1] * b[0]
+      ];
+      const norm = (a) => Math.hypot(...a);
+      const rotateZ = (v, angle) => {
+        const co = Math.cos(angle);
+        const si = Math.sin(angle);
+        return [v[0] * co - v[1] * si, v[0] * si + v[1] * co, v[2]];
+      };
+      const format = (value, unit = "") => `${number.format(value)}${unit ? ` ${unit}` : ""}`;
+
+      function readParameters() {
+        const mass = Number(controls.mass.value) * earthMass;
+        const radius = Number(controls.radius.value) * 1000;
+        const j2 = Number(controls.j2.value);
+        const omega = Number(controls.rotation.value) * earthOmega;
+        const latitude = Number(controls.latitude.value) * Math.PI / 180;
+        const azimuth = Number(controls.azimuth.value) * Math.PI / 180;
         const speed = Number(controls.speed.value);
-        const angle = Number(controls.angle.value) * Math.PI / 180;
-        const rotationFactor = Number(controls.rotation.value);
-        const omegaShell = rotationFactor * earthRotation;
-        const compactness = gravitationalConstant * shellMass / (shellRadius * speedOfLight ** 2);
-        const frameDragOmega = (4 / 3) * compactness * omegaShell;
-        const omega = omegaShell - frameDragOmega;
-        const vxInertial = -speed * Math.sin(angle);
-        const vyInertial = speed * Math.cos(angle) + omega * shellRadius;
-        const inertialSpeed = Math.hypot(vxInertial, vyInertial);
-        const flightTime = -2 * shellRadius * vxInertial / (inertialSpeed ** 2);
-        const distance = inertialSpeed * flightTime;
-        const end = positionAt(flightTime, { vxInertial, vyInertial, omega });
-        const landingAngle = Math.atan2(end.y, end.x);
-        const arcDistance = Math.abs(landingAngle) * shellRadius;
-        const surfaceDensity = shellMass / (4 * Math.PI * shellRadius ** 2);
-        const clockRate = Math.sqrt(1 - 2 * compactness - (omegaShell * shellRadius / speedOfLight) ** 2);
-        const clockLagMicrosecondsPerDay = (1 - clockRate) * 86_400_000_000;
+        const elevation = Number(controls.angle.value) * Math.PI / 180;
+        const n = [Math.cos(latitude), 0, Math.sin(latitude)];
+        const north = [-Math.sin(latitude), 0, Math.cos(latitude)];
+        const east = [0, 1, 0];
+        const tangent = add(mul(north, Math.cos(azimuth)), mul(east, Math.sin(azimuth)));
+        const r0 = mul(n, radius);
+        const vRelative0 = add(mul(tangent, speed * Math.cos(elevation)), mul(n, -speed * Math.sin(elevation)));
+        const v0 = add(vRelative0, cross([0, 0, omega], r0));
+        return { mass, radius, j2, omega, latitude, azimuth, speed, elevation, n, tangent, r0, vRelative0, v0 };
+      }
+
+      function potential(r, p) {
+        const { radius: R, mass: M, j2 } = p;
+        const [x, y, z] = r;
+        const r2 = dot(r, r);
+        return -G * M / R * (1 + j2 * (3 * z * z - r2) / (10 * R * R));
+      }
+
+      function gravity(r, p) {
+        const factor = G * p.mass * p.j2 / (5 * p.radius ** 3);
+        return [-factor * r[0], -factor * r[1], 2 * factor * r[2]];
+      }
+
+      function rotatingState(state, time, p) {
+        const angle = p.omega * time;
+        const r = rotateZ(state.r, -angle);
+        const vInRotatingAxes = rotateZ(state.v, -angle);
+        const v = sub(vInRotatingAxes, cross([0, 0, p.omega], r));
+        const inertialGravity = rotateZ(gravity(state.r, p), -angle);
+        const a = sub(sub(inertialGravity, mul(cross([0, 0, p.omega], v), 2)), cross([0, 0, p.omega], cross([0, 0, p.omega], r)));
+        return { r, v, a };
+      }
+
+      function hamiltonian(state, time, p) {
+        const rotating = rotatingState(state, time, p);
+        const canonical = add(rotating.v, cross([0, 0, p.omega], rotating.r));
+        const angularMomentumZ = cross(rotating.r, canonical)[2];
+        return 0.5 * dot(canonical, canonical) - p.omega * angularMomentumZ + potential(rotating.r, p);
+      }
+
+      function interpolateState(a, b, fraction) {
+        return { r: add(a.r, mul(sub(b.r, a.r), fraction)), v: add(a.v, mul(sub(b.v, a.v), fraction)) };
+      }
+
+      function integrate(p, steps) {
+        const nominal = 2 * p.radius * Math.sin(p.elevation) / p.speed;
+        const duration = Math.min(Math.max(nominal * 4, 10), 1e6);
+        const dt = duration / steps;
+        let state = { r: p.r0, v: p.v0 };
+        let previous = state;
+        let landed = false;
+        let flightTime = duration;
+        let maxCrossTrack = 0;
+        let maxGravity = 0;
+        let pathLength = 0;
+        const samples = [{ time: 0, ...state }];
+        for (let index = 1; index <= steps; index += 1) {
+          previous = state;
+          const a0 = gravity(state.r, p);
+          const nextR = add(add(state.r, mul(state.v, dt)), mul(a0, 0.5 * dt * dt));
+          const nextA = gravity(nextR, p);
+          const nextV = add(state.v, mul(add(a0, nextA), 0.5 * dt));
+          const segmentLength = norm(sub(nextR, state.r));
+          state = { r: nextR, v: nextV };
+          const time = index * dt;
+          maxGravity = Math.max(maxGravity, norm(nextA));
+          maxCrossTrack = Math.max(maxCrossTrack, Math.abs(dot(state.r, cross(p.n, p.tangent))));
+
+          if (index > 2 && norm(state.r) >= p.radius && dot(state.r, state.v) > 0) {
+            let lo = 0;
+            let hi = 1;
+            for (let iteration = 0; iteration < 36; iteration += 1) {
+              const mid = (lo + hi) / 2;
+              if (norm(interpolateState(previous, state, mid).r) < p.radius) lo = mid;
+              else hi = mid;
+            }
+            const fraction = (lo + hi) / 2;
+            state = interpolateState(previous, state, fraction);
+            pathLength += segmentLength * fraction;
+            flightTime = (index - 1 + fraction) * dt;
+            landed = true;
+            samples.push({ time: flightTime, ...state });
+            break;
+          }
+          pathLength += segmentLength;
+          if (index % 4 === 0 || index === steps) samples.push({ time, ...state });
+        }
+
+        const initialH = hamiltonian({ r: p.r0, v: p.v0 }, 0, p);
+        const finalH = hamiltonian(state, flightTime, p);
+        const cosArc = Math.max(-1, Math.min(1, dot(p.r0, state.r) / (p.radius * norm(state.r))));
+        const arc = Math.acos(cosArc) * p.radius;
+        const chord = norm(sub(state.r, p.r0));
+        const hError = finalH - initialH;
+        const relativeEnergyError = Math.abs(hError) / Math.max(0.5 * dot(p.v0, p.v0), 1);
         return {
-          speed, angle, rotationFactor, omegaShell, omega, frameDragOmega,
-          compactness, clockRate, clockLagMicrosecondsPerDay,
-          vxInertial, vyInertial, inertialSpeed, flightTime, distance,
-          landingAngle, arcDistance, surfaceDensity
+          ...p, samples, state, landed, flightTime, arc, chord, pathLength, maxCrossTrack,
+          hInitial: initialH, hFinal: finalH, hError, relativeEnergyError, dt, steps,
+          maxGravity
         };
       }
 
-      function positionAt(time, p) {
-        const xInertial = shellRadius + p.vxInertial * time;
-        const yInertial = p.vyInertial * time;
-        const rotation = p.omega * time;
-        const cosine = Math.cos(rotation);
-        const sine = Math.sin(rotation);
+      function getModel() {
+        const p = readParameters();
+        const key = [p.mass, p.radius, p.j2, p.omega, p.latitude, p.azimuth, p.speed, p.elevation].join("|");
+        if (!model || model.key !== key) {
+          const nominal = 2 * p.radius * Math.sin(p.elevation) / p.speed;
+          const duration = Math.min(Math.max(nominal * 4, 10), 1e6);
+          const frequency = Math.sqrt(2 * G * p.mass * Math.abs(p.j2) / (5 * p.radius ** 3));
+          const fineSteps = Math.max(2400, Math.min(20_000, Math.ceil(duration * frequency / 0.04)));
+          const coarse = integrate(p, Math.max(1200, Math.floor(fineSteps / 2)));
+          const fine = integrate(p, fineSteps);
+          model = {
+            ...fine,
+            convergenceTime: coarse.landed && fine.landed ? Math.abs(fine.flightTime - coarse.flightTime) : NaN,
+            convergencePosition: coarse.landed && fine.landed ? norm(sub(fine.state.r, coarse.state.r)) : NaN,
+            key
+          };
+        }
+        return model;
+      }
+
+      function stateAt(time, p) {
+        const index = Math.min(p.samples.length - 2, Math.max(0,
+          p.samples.findIndex((sample, i) => i < p.samples.length - 1 && sample.time <= time && p.samples[i + 1].time >= time)));
+        const first = p.samples[index];
+        const second = p.samples[index + 1];
+        const fraction = second.time === first.time ? 0 : (time - first.time) / (second.time - first.time);
         return {
-          x: xInertial * cosine + yInertial * sine,
-          y: -xInertial * sine + yInertial * cosine
+          time,
+          ...interpolateState(first, second, Math.max(0, Math.min(1, fraction)))
         };
       }
 
-      function velocityAt(time, p, position = positionAt(time, p)) {
-        const rotation = p.omega * time;
-        const cosine = Math.cos(rotation);
-        const sine = Math.sin(rotation);
-        const vx = p.vxInertial * cosine + p.vyInertial * sine;
-        const vy = -p.vxInertial * sine + p.vyInertial * cosine;
-        return { x: vx + p.omega * position.y, y: vy - p.omega * position.x };
+      function arrow(x1, y1, x2, y2, color, label) {
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+        const angle = Math.atan2(y2 - y1, x2 - x1);
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - 9 * Math.cos(angle - Math.PI / 6), y2 - 9 * Math.sin(angle - Math.PI / 6));
+        ctx.lineTo(x2 - 9 * Math.cos(angle + Math.PI / 6), y2 - 9 * Math.sin(angle + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+        ctx.font = "700 13px system-ui, sans-serif";
+        ctx.fillText(label, x2 + 8, y2 - 8);
       }
 
-      function accelerationAt(time, p, position, velocity) {
-        return {
-          x: 2 * p.omega * velocity.y + p.omega ** 2 * position.x,
-          y: -2 * p.omega * velocity.x + p.omega ** 2 * position.y
-        };
+      function draw() {
+        const bounds = canvas.getBoundingClientRect();
+        if (!bounds.width || !bounds.height) return;
+        const width = bounds.width;
+        const height = bounds.height;
+        const p = getModel();
+        const current = stateAt(Math.min(elapsed, p.flightTime), p);
+        const basisOut = p.n;
+        const basisAlong = p.tangent;
+        const centerX = width / 2;
+        const centerY = height / 2;
+        const margin = width < 500 ? 24 : 42;
+        const displayRadius = Math.max(20, Math.min((width - 2 * margin) / 2, (height - 2 * margin) / 2));
+        const project = (r) => ({
+          x: centerX + dot(r, basisAlong) / p.radius * displayRadius,
+          y: centerY - dot(r, basisOut) / p.radius * displayRadius
+        });
+        const rotating = rotatingState(current, current.time, p);
+
+        ctx.clearRect(0, 0, width, height);
+        ctx.fillStyle = "#151b29";
+        ctx.fillRect(0, 0, width, height);
+        ctx.strokeStyle = "#73809a";
+        ctx.lineWidth = Math.max(5, displayRadius * .025);
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, displayRadius, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = "#242d3e";
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, displayRadius - ctx.lineWidth, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.font = "12px system-ui, sans-serif";
+        ctx.fillStyle = "#aab4ca";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        ctx.fillText(`WKLĘSŁA POWŁOKA · R = ${format(p.radius / 1000, "km")} · M = ${format(p.mass / earthMass, "M⊕")}`, centerX, 10);
+        ctx.textBaseline = "alphabetic";
+        ctx.fillText("rzut 2D; liczony tor jest 3D", centerX, height - 12);
+
+        ctx.strokeStyle = "#d6ff63";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        p.samples.forEach((sample, index) => {
+          const point = project(rotateZ(sample.r, -p.omega * sample.time));
+          if (index === 0) ctx.moveTo(point.x, point.y);
+          else ctx.lineTo(point.x, point.y);
+        });
+        ctx.stroke();
+
+        const position = rotateZ(current.r, -p.omega * current.time);
+        const point = project(position);
+        const velocity = rotating.v;
+        const acceleration = rotating.a;
+        ctx.fillStyle = "#d6ff63";
+        ctx.beginPath();
+        ctx.arc(point.x, point.y, 7, 0, Math.PI * 2);
+        ctx.fill();
+        const vx = dot(velocity, basisAlong);
+        const vy = dot(velocity, basisOut);
+        const ax = dot(acceleration, basisAlong);
+        const ay = dot(acceleration, basisOut);
+        const velocityScale = Math.min(52, displayRadius * .2) / Math.max(norm(velocity), 1);
+        const accelerationScale = Math.min(44, displayRadius * .17) / Math.max(norm(acceleration), 1e-10);
+        arrow(point.x, point.y, point.x + vx * velocityScale, point.y - vy * velocityScale, "#6de3ff", "v′");
+        arrow(point.x, point.y, point.x + ax * accelerationScale, point.y - ay * accelerationScale, "#ffad66", "a′");
+
+        const localGravity = gravity(current.r, p);
+        const gravityRotating = rotateZ(localGravity, -p.omega * current.time);
+        const hNow = hamiltonian(current, current.time, p);
+        $("velocityVector").textContent = `(${format(vx)}; ${format(vy)}) m/s w przekroju`;
+        $("accelerationVector").textContent = `(${format(ax)}; ${format(ay)}) m/s² w przekroju`;
+        $("speedNowResult").textContent = format(norm(velocity), "m/s");
+        $("gravityNowResult").textContent = format(norm(gravityRotating), "m/s²");
+        $("hamiltonianReadout").textContent =
+          `H = ${format(hNow, "J/kg")} · ΔH = ${(hNow - p.hInitial).toExponential(6)} J/kg · |ΔH|/K₀ = ${(Math.abs(hNow - p.hInitial) / Math.max(0.5 * p.speed ** 2, 1)).toExponential(6)} · krok integratora Δt = ${format(p.dt, "s")} (${p.steps} kroków).`;
+        $("projectionReadout").textContent =
+          `Projekcja 2D: maks. wychylenie poza płaszczyznę = ${format(p.maxCrossTrack / 1000, "km")}; prosta cięciwa do punktu końcowego = ${format(p.chord / 1000, "km")}. Zbieżność po podwojeniu rozdzielczości: Δt_lotu=${Number.isFinite(p.convergenceTime) ? format(p.convergenceTime, "s") : "brak kontaktu"}, Δr_lądowania=${Number.isFinite(p.convergencePosition) ? format(p.convergencePosition, "m") : "brak kontaktu"}.`;
       }
 
-      function hamiltonianAt(position, velocity, p) {
-        const canonicalMomentum = {
-          x: velocity.x - p.omega * position.y,
-          y: velocity.y + p.omega * position.x
-        };
-        const angularMomentum = position.x * canonicalMomentum.y - position.y * canonicalMomentum.x;
-        const kinetic = 0.5 * (canonicalMomentum.x ** 2 + canonicalMomentum.y ** 2);
-        const potential = -gravitationalConstant * shellMass / shellRadius;
-        return kinetic - p.omega * angularMomentum + potential;
-      }
-
-      function format(value, unit) {
-        return `${formatter.format(value)} ${unit}`;
+      function update(resetTime = true) {
+        if (resetTime) {
+          playing = false;
+          elapsed = 0;
+          cancelAnimationFrame(animationFrame);
+          model = undefined;
+        }
+        const p = getModel();
+        $("massValue").textContent = format(p.mass / earthMass, "M⊕");
+        $("radiusValue").textContent = format(p.radius / 1000, "km");
+        $("j2Value").textContent = number.format(p.j2);
+        $("rotationValue").textContent = `${format(p.omega / earthOmega, "×")} (${format(p.omega * 3600 * 180 / Math.PI, "°/h")})`;
+        $("latitudeValue").textContent = format(p.latitude * 180 / Math.PI, "°");
+        $("azimuthValue").textContent = format(p.azimuth * 180 / Math.PI, "°");
+        $("speedValue").textContent = format(p.speed, "m/s");
+        $("angleValue").textContent = format(p.elevation * 180 / Math.PI, "°");
+        $("flightResult").textContent = p.landed ? format(p.flightTime, "s") : `brak kontaktu w ${format(p.flightTime, "s")}`;
+        $("rangeResult").textContent = format(p.pathLength / 1000, "km");
+        $("arcResult").textContent = p.landed ? format(p.arc / 1000, "km") : "—";
+        $("flightLimit").textContent = format(p.flightTime, "s");
+        $("time").max = String(p.flightTime);
+        $("time").value = String(Math.min(elapsed, p.flightTime));
+        $("timeValue").textContent = format(elapsed, "s");
+        const sigma = p.mass / (4 * Math.PI * p.radius ** 2);
+        const latitude = p.latitude;
+        const p2 = (3 * Math.sin(latitude) ** 2 - 1) / 2;
+        const sigmaAtLaunch = sigma * (1 + p.j2 * p2);
+        const compactness = G * p.mass / (p.radius * c ** 2);
+        $("shellStats").textContent =
+          `Powłoka: M=${format(p.mass / earthMass, "M⊕")}, R=${format(p.radius / 1000, "km")}, σ(start)=${format(sigmaAtLaunch, "kg/m²")}, J₂=${number.format(p.j2)}, v/c=${(p.speed / c).toExponential(3)}; maks. |g| z kroków=${format(p.maxGravity, "m/s²")}.`;
+        if (Math.abs(p.j2) < 1e-12 && Math.abs(p.omega) < 1e-14) {
+          const lapse = Math.sqrt(1 - 2 * compactness);
+          $("relativityReadout").textContent =
+            `OTW, powłoka statyczna i sferyczna (dokładnie): ε=GM/(Rc²)=${compactness.toExponential(4)}, dτ/dt∞=${number.format(lapse)}.`;
+        } else {
+          $("relativityReadout").textContent =
+            "OTW: brak liczby dla tego ustawienia — pełny obracający się lub niesferyczny tensor powłoki nie jest modelowany. Pokazany tor jest dokładny Newtonowsko dla zadanego rozkładu, z błędem numerycznym H.";
+        }
+        if (!p.landed) $("status").textContent = "Brak przecięcia w oknie integracji · zwiększ prędkość lub zmień rozkład masy";
+        else if (resetTime) $("status").textContent = "Model obliczony · gotowy do startu";
+        draw();
       }
 
       function resizeCanvas() {
@@ -396,195 +651,72 @@
         const ratio = window.devicePixelRatio || 1;
         canvas.width = Math.max(1, Math.round(rect.width * ratio));
         canvas.height = Math.max(1, Math.round(rect.height * ratio));
-        context.setTransform(ratio, 0, 0, ratio, 0, 0);
-        draw();
-      }
-
-      function arrow(x1, y1, x2, y2, color, label) {
-        const head = 8;
-        context.strokeStyle = color;
-        context.fillStyle = color;
-        context.lineWidth = 2.5;
-        context.beginPath();
-        context.moveTo(x1, y1);
-        context.lineTo(x2, y2);
-        context.stroke();
-        const angle = Math.atan2(y2 - y1, x2 - x1);
-        context.beginPath();
-        context.moveTo(x2, y2);
-        context.lineTo(x2 - head * Math.cos(angle - Math.PI / 6), y2 - head * Math.sin(angle - Math.PI / 6));
-        context.lineTo(x2 - head * Math.cos(angle + Math.PI / 6), y2 - head * Math.sin(angle + Math.PI / 6));
-        context.closePath();
-        context.fill();
-        context.font = "700 12px system-ui, sans-serif";
-        context.fillText(label, x2 + 7, y2 - 7);
-      }
-
-      function draw() {
-        const rect = canvas.getBoundingClientRect();
-        if (!rect.width || !rect.height) return;
-        const width = rect.width;
-        const height = rect.height;
-        const p = parameters();
-        const t = Math.min(elapsed, p.flightTime);
-        const margin = width < 500 ? 28 : 42;
-        const centerX = width / 2;
-        const centerY = height / 2;
-        const displayRadius = Math.max(10, Math.min((width - 2 * margin) / 2, (height - 2 * margin) / 2));
-        const toCanvas = (point) => ({
-          x: centerX + point.x / shellRadius * displayRadius,
-          y: centerY - point.y / shellRadius * displayRadius
-        });
-        const position = positionAt(t, p);
-        const velocity = velocityAt(t, p, position);
-        const acceleration = accelerationAt(t, p, position, velocity);
-        const currentSpeed = Math.hypot(velocity.x, velocity.y);
-
-        context.clearRect(0, 0, width, height);
-        context.fillStyle = "#151b29";
-        context.fillRect(0, 0, width, height);
-
-        context.strokeStyle = "#64718b";
-        context.lineWidth = Math.max(4, displayRadius * 0.025);
-        context.beginPath();
-        context.arc(centerX, centerY, displayRadius, 0, Math.PI * 2);
-        context.stroke();
-        context.strokeStyle = "#30394c";
-        context.lineWidth = 1;
-        context.setLineDash([5, 6]);
-        context.beginPath();
-        context.moveTo(centerX - displayRadius, centerY);
-        context.lineTo(centerX + displayRadius, centerY);
-        context.moveTo(centerX, centerY - displayRadius);
-        context.lineTo(centerX, centerY + displayRadius);
-        context.stroke();
-        context.setLineDash([]);
-        context.font = "12px system-ui, sans-serif";
-        context.fillStyle = "#aab4ca";
-        context.textAlign = "center";
-        context.textBaseline = "top";
-        context.fillText("wnętrze · promień 6371 km · masa 1 Ziemi", centerX, 9);
-
-        context.strokeStyle = "#d6ff63";
-        context.lineWidth = 3;
-        context.beginPath();
-        const samples = 160;
-        for (let i = 0; i <= samples; i += 1) {
-          const sampleTime = p.flightTime * i / samples;
-          const point = toCanvas(positionAt(sampleTime, p));
-          if (i === 0) context.moveTo(point.x, point.y);
-          else context.lineTo(point.x, point.y);
-        }
-        context.stroke();
-
-        const ball = toCanvas(position);
-        context.fillStyle = "#d6ff63";
-        context.beginPath();
-        context.arc(ball.x, ball.y, 6, 0, Math.PI * 2);
-        context.fill();
-
-        const velocityLength = Math.max(20, Math.min(58, displayRadius * 0.22));
-        const velocityScale = velocityLength / Math.max(currentSpeed, 1);
-        arrow(ball.x, ball.y, ball.x + velocity.x * velocityScale, ball.y - velocity.y * velocityScale, "#6de3ff", "v′");
-        const accelerationLength = Math.max(18, Math.min(48, displayRadius * 0.18));
-        const accelerationScale = accelerationLength / Math.max(Math.hypot(acceleration.x, acceleration.y), 0.001);
-        arrow(ball.x, ball.y, ball.x + acceleration.x * accelerationScale, ball.y - acceleration.y * accelerationScale, "#ffad66", "a′");
-
-        byId("velocityVector").textContent = `(${formatter.format(velocity.x)}; ${formatter.format(velocity.y)}) m/s`;
-        byId("accelerationVector").textContent = `(${formatter.format(acceleration.x)}; ${formatter.format(acceleration.y)}) m/s²`;
-        byId("speedNowResult").textContent = format(currentSpeed, "m/s");
-        const hNow = hamiltonianAt(position, velocity, p);
-        const initialPosition = positionAt(0, p);
-        const initialVelocity = velocityAt(0, p, initialPosition);
-        const hInitial = hamiltonianAt(initialPosition, initialVelocity, p);
-        byId("hamiltonianReadout").textContent =
-          `Hamiltonian właściwy h = ${formatter.format(hNow)} J/kg · zmiana od startu Δh = ${formatter.format(hNow - hInitial)} J/kg (powinien być stały).`;
-      }
-
-      function update(resetTime = true) {
-        const p = parameters();
-        if (resetTime) {
-          playing = false;
-          elapsed = 0;
-          cancelAnimationFrame(animationFrame);
-          byId("status").textContent = "Parametry zmienione · gotowy do startu";
-        }
-        byId("speedValue").textContent = format(p.speed, "m/s");
-        byId("angleValue").textContent = `${formatter.format(p.angle * 180 / Math.PI)}°`;
-        byId("rotationValue").textContent = `${formatter.format(p.rotationFactor)}× · ${formatter.format(p.omegaShell * 3600 * 180 / Math.PI)}°/h`;
-        byId("flightResult").textContent = format(p.flightTime, "s");
-        byId("rangeResult").textContent = format(p.distance, "m");
-        byId("arcResult").textContent = format(p.arcDistance / 1000, "km");
-        byId("relativityReadout").textContent =
-          `OTW (słabe pole): ε = ${p.compactness.toExponential(3)}, wleczenie ≈ ${p.frameDragOmega.toExponential(3)} rad/s, dylatacja grawitacyjna + kinetyczna ≈ ${formatter.format(p.clockLagMicrosecondsPerDay)} μs/dobę. Powłoka: σ ≈ ${formatter.format(p.surfaceDensity)} kg/m²; a_odśr. na równiku ≈ ${formatter.format(p.omega ** 2 * shellRadius)} m/s².`;
-        byId("flightLimit").textContent = format(p.flightTime, "s");
-        controls.time.max = String(p.flightTime);
-        controls.time.value = String(Math.min(elapsed, p.flightTime));
-        byId("timeValue").textContent = format(elapsed, "s");
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
         draw();
       }
 
       function animate(timestamp) {
         if (!playing) return;
-        if (!previousFrame) previousFrame = timestamp;
-        const delta = Math.min((timestamp - previousFrame) / 1000, 0.05);
-        previousFrame = timestamp;
-        const p = parameters();
-        elapsed = Math.min(p.flightTime, elapsed + delta * p.flightTime / 12);
-        if (elapsed >= p.flightTime) {
+        if (!lastFrame) lastFrame = timestamp;
+        const delta = Math.min((timestamp - lastFrame) / 1000, 0.05);
+        lastFrame = timestamp;
+        elapsed = Math.min(model.flightTime, elapsed + delta * model.flightTime / 12);
+        if (elapsed >= model.flightTime) {
           playing = false;
-          byId("status").textContent = "Lądowanie! Misja zakończona.";
+          $("status").textContent = model.landed ? "Kontakt ze ścianą · koniec lotu" : "Koniec okna symulacji";
         }
         update(false);
         if (playing) animationFrame = requestAnimationFrame(animate);
       }
 
-      for (const input of Object.values(controls)) {
-        if (input !== controls.time) input.addEventListener("input", () => update(true));
-      }
-
-      byId("play").addEventListener("click", () => {
+      Object.entries(controls).forEach(([name, input]) => {
+        if (name !== "time") input.addEventListener("input", () => update(true));
+      });
+      $("play").addEventListener("click", () => {
         if (playing) return;
-        const p = parameters();
-        if (elapsed >= p.flightTime) elapsed = 0;
+        if (elapsed >= model.flightTime) elapsed = 0;
         playing = true;
-        previousFrame = 0;
-        byId("status").textContent = "Lot trwa…";
+        lastFrame = 0;
+        $("status").textContent = "Lot trwa…";
         animationFrame = requestAnimationFrame(animate);
       });
-      byId("pause").addEventListener("click", () => {
+      $("pause").addEventListener("click", () => {
         playing = false;
         cancelAnimationFrame(animationFrame);
-        byId("status").textContent = "Symulacja wstrzymana";
+        $("status").textContent = "Symulacja wstrzymana";
       });
-      byId("step").addEventListener("click", () => {
+      $("step").addEventListener("click", () => {
         playing = false;
         cancelAnimationFrame(animationFrame);
-        elapsed = Math.min(parameters().flightTime, elapsed + parameters().flightTime / 60);
-        byId("status").textContent = elapsed >= parameters().flightTime ? "Lądowanie! Misja zakończona." : "Wykonano krok symulacji";
+        elapsed = Math.min(model.flightTime, elapsed + model.flightTime / 60);
+        $("status").textContent = elapsed >= model.flightTime ? "Koniec symulacji" : "Wykonano krok";
         update(false);
       });
-      byId("reset").addEventListener("click", () => {
+      $("reset").addEventListener("click", () => {
         playing = false;
         cancelAnimationFrame(animationFrame);
         elapsed = 0;
-        byId("status").textContent = "Gotowy do startu";
+        $("status").textContent = "Model obliczony · gotowy do startu";
         update(false);
       });
-      byId("absurd").addEventListener("click", () => {
+      $("absurd").addEventListener("click", () => {
+        controls.mass.value = "1";
+        controls.radius.value = "6371";
+        controls.j2.value = "0.37";
+        controls.rotation.value = "10";
+        controls.latitude.value = "47";
+        controls.azimuth.value = "105";
         controls.speed.value = "50000";
         controls.angle.value = "89";
-        controls.rotation.value = "10";
         update(true);
       });
       controls.time.addEventListener("input", () => {
         playing = false;
         cancelAnimationFrame(animationFrame);
         elapsed = Number(controls.time.value);
-        byId("status").textContent = "Ustawiono czas ręcznie";
+        $("status").textContent = "Ustawiono czas ręcznie";
         update(false);
       });
-
       window.addEventListener("resize", resizeCanvas);
       if ("ResizeObserver" in window) new ResizeObserver(resizeCanvas).observe(canvas);
       update(false);
