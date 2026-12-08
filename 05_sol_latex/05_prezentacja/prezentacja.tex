@@ -72,13 +72,9 @@
     \begin{equation}
         \mathcal{A}(t) \equiv -\frac{\dd N(t)}{\dd t} = \lambda N(t) \quad \Longrightarrow \quad N(t) = N_0 \ee^{-\lambda t}, \qquad \mathcal{A}(t) = \mathcal{A}_0 \ee^{-\lambda t}.
     \end{equation}
-\includegraphics[width=3mm]{rower.jpeg}
-\begin{figure}
-        \centering
-        \includegraphics[width=0.5\linewidth]{rower.jpeg}
-        \caption{Enter Caption}
-        \label{fig:placeholder}
-    \end{figure}
+\begin{center}
+    \includegraphics[height=1.4cm,keepaspectratio]{rower.jpeg}
+\end{center}
         Podstawienie warunku $N(T_{1/2}) = \tfrac{1}{2} N_0$ wiąże stałą rozpadu $\lambda$ (wyrażaną w~$\text{s}^{-1}$) z makroskopowym okresem półtrwania:
     \begin{equation}
         T_{1/2} = \frac{\ln 2}{\lambda} \approx \frac{0{,}69315}{\lambda}.
@@ -136,9 +132,14 @@
             \begin{itemize}
                 \item Rozpad promieniotwórczy jest \textbf{procesem Poissona} bez pamięci — prawdopodobieństwo rozpadu w kolejnej sekundzie nie zależy od wieku jądra.
                 \item Średni czas życia pojedynczego jądra wynosi:
-                \[
-                    \tau = \int_0^\infty t\,\lambda \ee^{-\lambda t}\,\dd t = \frac{1}{\lambda} = \frac{T_{1/2}}{\ln 2} \approx 1{,}443\,T_{1/2}.
-                \]
+                {\small
+                    \[
+                        \begin{aligned}
+                            \tau &= \int_0^\infty t\,\lambda \ee^{-\lambda t}\,\dd t = \frac{1}{\lambda} \\
+                            &= \frac{T_{1/2}}{\ln 2} \approx 1{,}443\,T_{1/2}.
+                        \end{aligned}
+                    \]
+                }
             \end{itemize}
 
             \begin{alertblock}{Ograniczenie fizyki klasycznej}
