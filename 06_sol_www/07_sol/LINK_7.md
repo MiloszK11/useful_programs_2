@@ -2,8 +2,10 @@
 
 ## Strona
 
-https://NAZWA-UZYTKOWNIKA.github.io/api
+https://miloszk11.github.io/api-dane/
 
 ## Repozytorium
 
-https://github.com/NAZWA-UZYTKOWNIKA/api
+https://github.com/MiloszK11/api-dane
+
+Źródło danych: SteamSpy (przez AllOrigins).
